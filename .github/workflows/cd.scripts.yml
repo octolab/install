@@ -1,14 +1,39 @@
 name: Continuous delivery
 
 on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.github/actions/**'
+      - '.github/scripts/**'
+      - '.github/settings.json'
+      # every workflow: workflows.test.mjs refuses an action pinned by tag
+      - '.github/workflows/**'
+      - 'README.md'
+      - 'Taskfile'
+      - 'bin/lib/**'
+      - 'dist/**'
+      - 'docs/**'
+
+  # a script published to dist/ is served from install.octolab.org only after
+  # this workflow deploys it: every such push rebuilds the site
   push:
     branches: [ main ]
     paths:
-      - '.github/workflows/cd.yml'
-      - 'dist/**/*'
+      - '.github/actions/**'
+      - '.github/scripts/**'
+      - '.github/settings.json'
+      # every workflow: workflows.test.mjs refuses an action pinned by tag
+      - '.github/workflows/**'
+      - 'README.md'
+      - 'Taskfile'
+      - 'bin/lib/**'
+      - 'dist/**'
+      - 'docs/**'
 
-  schedule:
-    - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
+  # no schedule: GitHub disables a scheduled workflow after 60 days without
+  # activity in the repository, and a disabled workflow ignores push too, so a
+  # quiet repository would stop serving the next script
 
   workflow_dispatch:
     inputs:
@@ -18,55 +43,156 @@ on:
         default: manual healthcheck
         required: true
 
+# a running deployment is never cancelled: a later push that fails its build
+# would leave the script of the earlier one unserved
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   build:
     name: Building
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
 
     steps:
+      # the full history gives each script the date of its last change
       - name: Checkout the repository
-        uses: actions/checkout@v4.1.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
+      - name: Set up Node.js environment
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+          check-latest: true
+      - name: Test the scripts
+        run: node --test .github/scripts/*.test.mjs
+      # a broken docs/catalog.json stops here; a script without an entry does
+      # not: it is served and shown as just published, and `describe` fails
+      - name: Check the catalog
+        run: node .github/scripts/catalog.mjs check
       - name: Set up GitHub Pages
-        uses: actions/configure-pages@v4.0.0
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      # the build bakes the base path and the origin in: refuse a domain
+      # that .github/settings.json does not expect
+      - name: Check the Pages domain
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: node .github/scripts/site.mjs pages "${BASE_URL}"
+      # the source, the domain and Enforce HTTPS, as .github/settings.json declares
+      - name: Check the Pages settings
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/site.mjs settings
+      - name: Install dependencies
+        run: ./Taskfile docs npm ci
 
-      - name: Upload the documentation
-        uses: actions/upload-pages-artifact@v3.0.0
-        with: { path: dist }
+      - name: Resolve the preview URL
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+        run: node .github/scripts/site.mjs site-env >> "$GITHUB_ENV"
+      - name: Build the site
+        run: ./Taskfile docs build
+        env:
+          TARGET: static
+          BASE_PATH: ${{ steps.pages.outputs.base_path || env.BASE_PATH }}
+          SITE_URL: ${{ steps.pages.outputs.base_url || env.SITE_URL }}
+      # the scripts go next to the page, each at the path it has in dist/
+      - name: Add the scripts
+        run: node .github/scripts/catalog.mjs assemble docs/dist
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with: { path: docs/dist }
 
   deploy:
     name: Deploying
     needs: [ build ]
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
+      contents: read
       id-token: write
       pages: write
 
     steps:
       - name: Deploy it to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4.0.2
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Pages may serve the previous deployment for a few minutes: retries 20×15s
+      - name: Smoke-test the site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node .github/scripts/site.mjs smoke "${PAGE_URL}"
 
-  notify:
-    name: Notifying
-    needs: [ build, deploy ]
-    runs-on: ubuntu-latest
-    if: failure() || success()
+  # a script that waits for its entry in docs/catalog.json; it never blocks
+  # the deployment, its failure reaches the notification
+  describe:
+    name: Checking descriptions
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v4.1.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js environment
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          check-latest: true
+      - name: Check that every script is described
+        run: node .github/scripts/catalog.mjs check --strict
+
+  # the sites, release notes, repositories and catalogs the page links to, and
+  # the latest release of each script of release archives; never blocks the
+  # deployment, its failure reaches the notification
+  links:
+    name: Checking links and releases
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js environment
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          check-latest: true
+      - name: Check the links of the catalog
+        run: node .github/scripts/catalog.mjs links
+      - name: Check the releases the scripts install
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/catalog.mjs releases
+
+  notify:
+    name: Notifying
+    needs: [ build, deploy, describe, links ]
+    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' && (failure() || success())
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
 
       - name: Send notification
         uses: ./.github/actions/notify
         with:
+          emoji: 📦
           channel: ${{ secrets.SLACK_WEBHOOK }}
           success: ${{ ! contains(needs.*.result, 'failure') }}

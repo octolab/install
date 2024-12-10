@@ -1,0 +1,36 @@
+{
+  "pages": {
+    "cname": "install.octolab.org",
+    "https_enforced": true,
+    "build_type": "workflow"
+  },
+  "actions": {
+    "sha_pinning_required": true
+  },
+  "workflows": {
+    "ci.godownloader.yml": {
+      "state": "disabled",
+      "reason": "the project stays at its last release; enable the check again with a new one"
+    },
+    "ci.goimports.yml": {
+      "state": "disabled",
+      "reason": "the project stays at its last release; enable the check again with a new one"
+    },
+    "ci.golangci-lint.yml": {
+      "state": "disabled",
+      "reason": "the project stays at its last release; enable the check again with a new one"
+    },
+    "ci.sparkle.yml": {
+      "state": "disabled",
+      "reason": "the project stays at its last release; enable the check again with a new one"
+    },
+    "ci.service.yml": {
+      "state": "disabled",
+      "reason": "the script installs nothing until the template has a stable release; its card says so"
+    },
+    "ci.tool.yml": {
+      "state": "disabled",
+      "reason": "the script installs nothing until the template has a release; its card says so"
+    }
+  }
+}

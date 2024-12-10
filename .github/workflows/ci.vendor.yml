@@ -1,0 +1,95 @@
+name: Continuous integration (vendored tools)
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/ci.vendor.yml'
+      - 'dist/vendor/**'
+
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/ci.vendor.yml'
+      - 'dist/vendor/**'
+
+  # no schedule: a tool of GitHub changes only with its script; atlas may
+  # disappear from its server, which `catalog.mjs releases` reports
+
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: The reason for dispatching it manually.
+        type: string
+        default: manual healthcheck
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Installing ${{ matrix.tool }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [ atlas, gh, gum, jq ]
+        # Linux and macOS, amd64 and arm64: every row of the scripts' tables;
+        # macos-15-intel is the last Intel image, darwin/amd64 loses CI with it
+        runner: [ ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel ]
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # as tools install of an OctoLab Taskfile runs it, into a fresh directory
+      - name: Install ${{ matrix.tool }}
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: bash -s -- "${RUNNER_TEMP}/bin" < "dist/vendor/${TOOL}"
+      - name: Compare the version with the pin
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: |
+          pinned="$(sed -nE 's/^ *local version=([^ ]+) .*/\1/p' "dist/vendor/${TOOL}")"
+          # atlas prints its version with a command, the others with a flag
+          if [ "${TOOL}" = atlas ]; then version=version; else version=--version; fi
+          obtained="$("${RUNNER_TEMP}/bin/${TOOL}" "${version}" | head -1)"
+          echo "${TOOL}: pinned ${pinned}, obtained ${obtained}"
+          # the pin as a whole word: 1.7 is not 1.7.1
+          [[ " ${obtained} " =~ [^0-9.]v?${pinned//./\\.}[^0-9.] ]] || { echo "::error title=${TOOL}::expected ${pinned}, obtained ${obtained}"; exit 1; }
+      # the same version is found and left alone: no output, the same file
+      - name: Install it again, which changes nothing
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: |
+          before="$(ls -i "${RUNNER_TEMP}/bin/${TOOL}")"
+          output="$(bash -s -- "${RUNNER_TEMP}/bin" < "dist/vendor/${TOOL}" 2>&1)"
+          [ -z "${output}" ] && [ "$(ls -i "${RUNNER_TEMP}/bin/${TOOL}")" = "${before}" ]
+      # without a directory the script installs into ./bin, under the bash of
+      # the runner, which is 3.2 on macOS
+      - name: Install it without a directory
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: |
+          dir="$(mktemp -d)"
+          (cd "${dir}" && /bin/bash -s < "${GITHUB_WORKSPACE}/dist/vendor/${TOOL}")
+          [ -x "${dir}/bin/${TOOL}" ]
+
+  notify:
+    name: Notifying
+    needs: [ install ]
+    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' && (failure() || success())
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+
+      - name: Send notification
+        uses: ./.github/actions/notify
+        with:
+          emoji: 🧰
+          channel: ${{ secrets.SLACK_WEBHOOK }}
+          success: ${{ ! contains(needs.*.result, 'failure') }}

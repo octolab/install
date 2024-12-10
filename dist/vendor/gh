@@ -1,57 +1,80 @@
 #!/usr/bin/env bash
-# shellcheck source={lib}/utils/os.bash     # @arch @os
-# shellcheck source={lib}/utils/print.bash  # @fatal
-
-@arch() { uname -m; }
-
-@os() { uname -s | tr '[:upper:]' '[:lower:]'; }
-
-@error() { echo "${@}" >&2; }
-
-@fatal() { @error "${@}" && exit 1; }
-
+# https://install.octolab.org/vendor/gh: installs gh 2.40.1 from the
+# GitHub release of cli/cli, checked against the SHA-256 the release
+# publishes.
+#
+#   curl -sSf https://install.octolab.org/vendor/gh | bash -s -- [-f] [dir]
+#
+# dir is ./bin by default and is created when missing; -f installs even when
+# dir already has gh 2.40.1. The download leaves nothing behind when it
+# fails. The version is in this header and in the table below; the sums only
+# in the table.
 set -euo pipefail
 
-@install-gh() {
-  local force=false version=2.40.1
+@fatal() {
+  echo "gh: ${*}" >&2
+  exit 1
+}
 
-  local arg skip=false
-  for arg in "${@}"; do
-    if $skip; then
-      skip=false
-      continue
-    fi
+# darwin/arm64, linux/amd64 and the like: the names of the table below
+@platform() {
+  local os arch
+  os=$(uname -s | tr '[:upper:]' '[:lower:]')
+  arch=$(uname -m)
+  case "${arch}" in
+  x86_64 | amd64) arch=amd64 ;;
+  aarch64 | arm64) arch=arm64 ;;
+  esac
+  echo "${os}/${arch}"
+}
+
+@sha256() {
+  if command -v sha256sum >/dev/null; then
+    sha256sum "${1}" | cut -d ' ' -f 1
+  elif command -v shasum >/dev/null; then
+    shasum -a 256 "${1}" | cut -d ' ' -f 1
+  else
+    @fatal 'neither sha256sum nor shasum is installed'
+  fi
+}
+
+@install-gh() {
+  local version=2.40.1 tag=v2.40.1 src=https://github.com/cli/cli
+  local force=false dir=./bin arg
+  for arg in "$@"; do
     case "${arg}" in
-    -f | --force)
-      force=true
-      shift
-      ;;
-    --version)
-      version="${2}"
-      shift 2
-      skip=true
-      ;;
+    -f | --force) force=true ;;
+    -*) @fatal "${arg}: unknown option; usage: bash -s -- [-f] [dir]" ;;
+    *) dir=${arg} ;;
     esac
   done
 
-  if command -v gh >/dev/null && ! $force; then
-    [[ $(gh version | head -1 | awk '{print $3}') == "${version}" ]] && return
+  if [ -x "${dir}/gh" ] && ! ${force} && [ "$("${dir}/gh" --version | head -1 | awk '{print $3}')" = "${version}" ]; then
+    return 0
   fi
 
-  local file
-  case $(@os) in
-  darwin) file="gh_${version}_macOS_$(@arch).zip" ;;
-  linux) file="gh_${version}_linux_$(@arch).tar.gz" ;;
-  *) @fatal there is no supported binary ;;
+  local file sum
+  case "$(@platform)" in
+  darwin/amd64) file=gh_2.40.1_macOS_amd64.zip sum=759add6b7756538e025841696dce85394c0dbad48729eb2e27f5f988c5eb9acb ;;
+  darwin/arm64) file=gh_2.40.1_macOS_arm64.zip sum=c0b6721b38e39598834eebe6068fadfdd0b1c269c409e12183effcff7b5ebb69 ;;
+  linux/amd64) file=gh_2.40.1_linux_amd64.tar.gz sum=7f34ee83a7dd17addd1d029bc66ec06d91773a93172e3e1e30e0ec3a9f923fe2 ;;
+  linux/arm64) file=gh_2.40.1_linux_arm64.tar.gz sum=ba7bd980092eae0892e53c3a2829632bf4116ed7fbb48361b8d4566ea9e672dd ;;
+  *) @fatal "$(@platform) is not supported" ;;
   esac
 
-  local path=${1:-./bin} src=https://github.com/cli/cli
-  curl -sSf "${src}/releases/download/v${version}/${file}" -o "${path}/${file}"
-  case "${file##*.}" in
-  gz) tar -xzf "${path}/${file}" --strip-components=2 -C "${path}" "${file%.tar.gz}/bin/gh" ;;
-  zip) unzip -jo -d "${path}" "${path}/${file}" "${file%.zip}/bin/gh" >/dev/null ;;
+  # global: the trap runs after the function has returned
+  _tmp=$(mktemp -d)
+  trap 'rm -rf "${_tmp}"' EXIT
+  local tmp=${_tmp}
+  curl --proto '=https' -sSfL "${src}/releases/download/${tag}/${file}" -o "${tmp}/${file}"
+  [ "$(@sha256 "${tmp}/${file}")" = "${sum}" ] || @fatal "${file}: the SHA-256 differs from the one of the release"
+  case "${file}" in
+  *.zip) unzip -q -j "${tmp}/${file}" "${file%.zip}/bin/gh" -d "${tmp}" ;;
+  *.tar.gz) tar -xzf "${tmp}/${file}" -C "${tmp}" --strip-components=2 "${file%.tar.gz}/bin/gh" ;;
   esac
-  rm -f "${path}/${file}"
+  mkdir -p "${dir}"
+  install -m 0755 "${tmp}/gh" "${dir}/gh"
+  echo "gh ${version} installed into ${dir}" >&2
 }
 
-@install-gh "${@}"
+@install-gh "$@"

@@ -1,53 +1,77 @@
 #!/usr/bin/env bash
-# shellcheck source={lib}/utils/os.bash     # @arch @os
-# shellcheck source={lib}/utils/print.bash  # @fatal
-
-@arch() { uname -m; }
-
-@os() { uname -s | tr '[:upper:]' '[:lower:]'; }
-
-@error() { echo "${@}" >&2; }
-
-@fatal() { @error "${@}" && exit 1; }
-
+# https://install.octolab.org/vendor/jq: installs jq 1.7 from the
+# GitHub release of jqlang/jq, checked against the SHA-256 the release
+# publishes.
+#
+#   curl -sSf https://install.octolab.org/vendor/jq | bash -s -- [-f] [dir]
+#
+# dir is ./bin by default and is created when missing; -f installs even when
+# dir already has jq 1.7. The download leaves nothing behind when it
+# fails. The version is in this header and in the table below; the sums only
+# in the table.
 set -euo pipefail
 
-@install-jq() {
-  local force=false version=1.7
+@fatal() {
+  echo "jq: ${*}" >&2
+  exit 1
+}
 
-  local arg skip=false
-  for arg in "${@}"; do
-    if $skip; then
-      skip=false
-      continue
-    fi
+# darwin/arm64, linux/amd64 and the like: the names of the table below
+@platform() {
+  local os arch
+  os=$(uname -s | tr '[:upper:]' '[:lower:]')
+  arch=$(uname -m)
+  case "${arch}" in
+  x86_64 | amd64) arch=amd64 ;;
+  aarch64 | arm64) arch=arm64 ;;
+  esac
+  echo "${os}/${arch}"
+}
+
+@sha256() {
+  if command -v sha256sum >/dev/null; then
+    sha256sum "${1}" | cut -d ' ' -f 1
+  elif command -v shasum >/dev/null; then
+    shasum -a 256 "${1}" | cut -d ' ' -f 1
+  else
+    @fatal 'neither sha256sum nor shasum is installed'
+  fi
+}
+
+@install-jq() {
+  local version=1.7 tag=jq-1.7 src=https://github.com/jqlang/jq
+  local force=false dir=./bin arg
+  for arg in "$@"; do
     case "${arg}" in
-    -f | --force)
-      force=true
-      shift
-      ;;
-    --version)
-      version="${2}"
-      shift 2
-      skip=true
-      ;;
+    -f | --force) force=true ;;
+    -*) @fatal "${arg}: unknown option; usage: bash -s -- [-f] [dir]" ;;
+    *) dir=${arg} ;;
     esac
   done
 
-  if command -v jq >/dev/null && ! $force; then
-    [[ $(jq --version | cut -d '-' -f 2) == "${version}" ]] && return
+  if [ -x "${dir}/jq" ] && ! ${force} && [ "$("${dir}/jq" --version)" = "jq-${version}" ]; then
+    return 0
   fi
 
-  local file
-  case $(@os) in
-  darwin) file="jq_macos_$(@arch)" ;;
-  linux) file="jq_linux_$(@arch)" ;;
-  *) @fatal there is no supported binary ;;
+  local file sum
+  case "$(@platform)" in
+  darwin/amd64) file=jq-macos-amd64 sum=4b4568fb5c6cbb8f1a8f640ff601c6d2bbecf9fa8f2cf796c7482e7054a01c41 ;;
+  darwin/arm64) file=jq-macos-arm64 sum=b8d313fd4f3bd8a0b338b9ddd1c006fccf9312dc609a20d2d6e4bad964aa99f9 ;;
+  linux/amd64) file=jq-linux-amd64 sum=2f312b9587b1c1eddf3a53f9a0b7d276b9b7b94576c85bda22808ca950569716 ;;
+  linux/arm64) file=jq-linux-arm64 sum=ab57ee39075db4a23f899d396ecef3c6e58f6aada35bfee472468210bd126940 ;;
+  *) @fatal "$(@platform) is not supported" ;;
   esac
 
-  local path=${1:-./bin} src=https://github.com/jqlang/jq
-  curl -sSf "${src}/releases/download/jq-${version}/${file}" -o "${path}/jq"
-  chmod +x "${path}/jq"
+  # global: the trap runs after the function has returned
+  _tmp=$(mktemp -d)
+  trap 'rm -rf "${_tmp}"' EXIT
+  local tmp=${_tmp}
+  curl --proto '=https' -sSfL "${src}/releases/download/${tag}/${file}" -o "${tmp}/${file}"
+  [ "$(@sha256 "${tmp}/${file}")" = "${sum}" ] || @fatal "${file}: the SHA-256 differs from the one of the release"
+  mv "${tmp}/${file}" "${tmp}/jq"
+  mkdir -p "${dir}"
+  install -m 0755 "${tmp}/jq" "${dir}/jq"
+  echo "jq ${version} installed into ${dir}" >&2
 }
 
-@install-jq "${@}"
+@install-jq "$@"

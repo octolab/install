@@ -1,8 +1,0 @@
-{
-  "private": true,
-  "dependencies": {
-    "@action-validator/cli": "^0.5.4",
-    "@ariga/atlas": "^0.17.0",
-    "neonctl": "^1.25.2"
-  }
-}

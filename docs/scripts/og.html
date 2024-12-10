@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- The social preview of the home page: render it with og.mjs to public/og.png.
+     It names no versions and no scripts but the first product, so a release
+     does not change it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --paper: #f5f7f2; --ink: #16211b; --muted: #56635b; --line: #dbe3d8; --accent: #1d7046; --wash: #e8eee5; --card: #fcfdfb; --phosphor: #7ee2a8; --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1733px; height: 908px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .og { display: grid; grid-template-columns: 1fr 820px; gap: 60px; align-items: center; height: 100%; padding: 0 96px; }
+  .wordmark { display: flex; align-items: center; gap: 18px; font-size: 44px; font-weight: 750; letter-spacing: -1.5px; }
+  .wordmark img { width: 58px; height: 58px; }
+  h1 { margin: 70px 0 0; font-size: 92px; line-height: 1.04; font-weight: 650; letter-spacing: -.06em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { margin-top: 44px; max-width: 760px; color: var(--muted); font-size: 30px; line-height: 1.5; }
+  .terminal { overflow: hidden; border: 2px solid #2a3b31; border-radius: 22px; background: #0f1712; color: #d9e8dd; box-shadow: 16px 18px 0 var(--wash); font: 21.5px/1.6 var(--mono); }
+  .bar { display: flex; gap: 14px; padding: 22px 30px; border-bottom: 2px solid #26352c; color: #a9bdb0; font-size: 21px; }
+  .bar span { color: #5f7a68; letter-spacing: 4px; }
+  .body { display: grid; gap: 14px; padding: 34px 34px 38px; }
+  .cmd { padding: 18px 22px; border-radius: 12px; background: #0a110d; box-shadow: 0 0 0 2px #26352c; }
+  .cmd b { color: var(--phosphor); font-weight: 400; }
+  .log { color: #8fa696; }
+  .log i { font-style: normal; color: var(--phosphor); }
+</style>
+</head>
+<body>
+  <main class="og">
+    <div>
+      <div class="wordmark"><img src="../public/icon.svg" alt="">octolab/install</div>
+      <h1>OctoLab tools, <em>one line from your PATH.</em></h1>
+      <p class="lead">One script per tool: the release from GitHub, checked against its checksums.</p>
+    </div>
+    <div class="terminal">
+      <div class="bar"><span>●●●</span> sh — install.octolab.org</div>
+      <div class="body">
+        <div class="cmd"><b>$</b> curl -sSf https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin</div>
+        <p class="log">octomation/maintainer info checking GitHub for latest tag</p>
+        <p class="log"><i># the archive, checked against checksums.txt</i></p>
+        <p class="log">octomation/maintainer info installed ~/.local/bin/maintainer</p>
+        <div class="cmd"><b>$</b> maintainer version</div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

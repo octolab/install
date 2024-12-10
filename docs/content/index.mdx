@@ -1,0 +1,51 @@
+---
+title: OctoLab tools, one line from your PATH.
+description: The install scripts of OctoLab. What each one installs, from which release, and a link to the project's own site.
+---
+
+import { Elsewhere, Hero, More, Products, Updated } from '../components/catalog'
+
+<div className="install-home">
+  <Hero />
+
+  <ol className="flow-strip" aria-label="How a release reaches you">
+    <li>signed tag <b>a release starts here</b></li>
+    <li aria-hidden="true">→</li>
+    <li>GoReleaser <b>archives and checksums on GitHub</b></li>
+    <li aria-hidden="true">→</li>
+    <li>install.octolab.org <b>one script per tool</b></li>
+    <li aria-hidden="true">→</li>
+    <li>curl | sh <b>checked, then installed</b></li>
+  </ol>
+
+  <Products />
+
+  <More />
+
+  <Elsewhere />
+
+  <section className="install-notes" aria-labelledby="notes-title">
+    <div className="section-heading">
+      <p className="eyebrow">GOOD TO KNOW</p>
+      <h2 id="notes-title">Plain text at a stable address.</h2>
+    </div>
+    <div className="note-grid">
+      <div>
+        <b>Pick the directory</b>
+        <p>The commands here install into <code>~/.local/bin</code>: you own it, so no root. The scripts of release archives take any <code>{'-b <dir>'}</code> and create it when it is missing; <code>/usr/local/bin</code> usually needs <code>sudo sh</code>.</p>
+      </div>
+      <div>
+        <b>Pin a release</b>
+        <p>Without a tag a script installs the latest release. Add the tag after the directory, <code>{'sh -s -- -b ~/.local/bin v1.2.3'}</code>, to get that one; <code>-d</code> logs each step and <code>-x</code> traces the shell.</p>
+      </div>
+      <div>
+        <b>Read before you run</b>
+        <p>Every script is served as it is in the <a href="https://github.com/octolab/install/tree/main/dist">dist folder of the repository</a>; each card links its source. The page is rebuilt whenever a script changes.<Updated /></p>
+      </div>
+      <div>
+        <b>Something broken?</b>
+        <p>Report a script that fails in the <a href="https://github.com/octolab/install/issues">issues of octolab/install</a>; anything about the tool itself belongs to its own repository.</p>
+      </div>
+    </div>
+  </section>
+</div>

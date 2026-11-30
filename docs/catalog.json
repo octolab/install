@@ -42,6 +42,20 @@
       "skills": true
     },
     {
+      "name": "reminders",
+      "group": "products",
+      "icon": "icons/reminders.svg",
+      "title": "Tact Reminders",
+      "tagline": "See every deadline coming.",
+      "summary": "Reminders that stay in view from the day you can start until the day they are due, each a Markdown note in your Obsidian vault. A local dashboard, the terminal and your AI agents read the same timeline.",
+      "site": "https://reminders.octolab.org/",
+      "changelog": "https://reminders.octolab.org/changelog/",
+      "status": "active",
+      "check": "remindersctl version",
+      "brew": true,
+      "skills": true
+    },
+    {
       "name": "godownloader",
       "group": "more",
       "icon": "icons/wrench.svg",

@@ -47,6 +47,7 @@ them is in [AGENTS.md](AGENTS.md).
 | Script | What it is | Install |
 |:-------|:-----------|:--------|
 | [maintainer](https://maintainer.octolab.org/) | See all of your open source. Move it every day. | `curl -sSf https://install.octolab.org/maintainer \| sh -s -- -b ~/.local/bin` |
+| [Tact Reminders](https://reminders.octolab.org/) | See every deadline coming. | `curl -sSf https://install.octolab.org/reminders \| sh -s -- -b ~/.local/bin` |
 
 ### Still served, no longer in active development.
 

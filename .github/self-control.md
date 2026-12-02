@@ -7,36 +7,42 @@ is proven or moved into an issue.
 
 ## Watch
 
-### Dependencies of the site
+### After the first publications of the projects
 
-- [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
-  the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
-  later, or drop it, and drop the katex and minimatch overrides its own
-  ranges cover. Proven when `npm audit` in `docs/` is clean and the site
-  builds.
+The site has no record yet: `catalog/` and `history/` arrive with the first
+publication of each project by install-action v0.3.1.
 
-Overrides in `docs/package.json`:
+- [ ] **The pages of the projects answer.** When indexit, maintainer, pulse
+  and reminders have published, `https://install.octolab.org/catalog/<name>/`
+  answers 200 for each, and `/indexit` and `/pulse` serve their installers.
+  octolab/homebrew-tap links to these pages: run its `Documentation delivery`
+  by hand and see `Checking links` green. If a page is missing, look at the
+  run of `cd.scripts` that the publication started.
+- [ ] **The leftovers of `dist/` go.** Once `catalog/maintainer/` and
+  `catalog/reminders/` exist, delete `dist/maintainer` and `dist/reminders`
+  in a commit of their own: the build warns about each until then.
 
-| Package | Override | Why |
-| --- | --- | --- |
-| katex | `^0.18.2` | advisories below 0.18.2; Nextra and mermaid ask for 0.16 |
-| minimatch | `^11.0.1` | advisories below 11.0.1; Nextra → ts-morph asks for 10 |
-| zod | `4.1.12` under `nextra-theme-docs` | **kept vulnerable on purpose**: newer zod breaks Nextra 4.6.1 (shuding/nextra#5036). It validates the repository's own config at build time only; the alert (GHSA-mrhx-c7xc-m3w5) is dismissed as a tolerable risk |
-| @xmldom/xmldom | `^0.9.12` under `speech-rule-engine@4.1.4` | advisories of the version speech-rule-engine asks for |
+### GitHub
 
-## Checks by occasion
+- [ ] **Stale pull requests of Dependabot are closed.** `docs/` and `deps/`
+  are gone and every action is pinned by SHA, so #49–#55, #57, #58, #60,
+  #65–#67 and #69 change nothing that exists here. Proven when `gh pr list
+  -R octolab/install` shows only the bumps of the pinned actions, as #68
+  (`actions/setup-node` 7.2.0).
+- [ ] **#63 and #64 are closed.** The build from the records of install-action
+  (46c7fbb) replaced the work both describe for the old site. Close each
+  with a comment that names the commit.
 
-Not open work: what to check each time the occasion comes.
+## Other repositories
 
-### After Dependabot fails or a security alert opens
+- [ ] **Dependabot of the workflows' own actions.** Since 2026-11-28 the
+  working copies of about 20 repositories in `~/Development/public` and
+  `~/Development/private` hold an uncommitted `.github/dependabot.yml`:
+  `directories` with `/.github/actions/*`, weekly on Monday, without
+  `open-pull-requests-limit` but for the security-only `limit: 0`. Proven when
+  `git status --porcelain .github/dependabot.yml` is empty in each.
 
-A security update of a transitive dependency of `docs/` fails with
-`security_update_not_possible` when its parent pins an older range.
+## Later
 
-- [ ] **Lift it with `overrides`** in `docs/package.json`, then `npm install`
-  and `npm audit` in `docs/`, and build the site. Proven when `npm ls <name>`
-  shows the patched version and the site builds; add a row to the table of
-  overrides above.
-- [ ] **When an override cannot be lifted** (the site breaks), dismiss the
-  alert as a tolerable risk with the reason and the upstream issue, and say
-  so in the table.
+- [ ] **#61: removing `dist/vendor/`.** Find its callers first: `tools
+  install` of the OctoLab Taskfiles and octomation/optflow.

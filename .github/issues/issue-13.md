@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs5x1Urs
 databaseId: 1909803756
 number: 13
-url: https://github.com/octomation/install/issues/13
+url: https://github.com/octolab/install/issues/13
 title: "dev: add atlas installation"
 issueType: null
 labels:

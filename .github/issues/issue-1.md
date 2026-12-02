@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs5pF7q1
 databaseId: 1763162805
 number: 1
-url: https://github.com/octomation/install/issues/1
+url: https://github.com/octolab/install/issues/1
 title: "research: brew installation"
 issueType: null
 labels: []
@@ -27,6 +27,6 @@ closedAt: 2023-08-02T19:53:41Z
 
 Resource: https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh.
 
-<!-- 2023-08-02T19:53Z https://github.com/octomation/install/issues/1#issuecomment-1662884675
+<!-- 2023-08-02T19:53Z https://github.com/octolab/install/issues/1#issuecomment-1662884675
 moved outside the scope kamilsk/godownloader/issues/49
 -->

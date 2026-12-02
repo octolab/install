@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs5uG4cV
 databaseId: 1847297813
 number: 8
-url: https://github.com/octomation/install/issues/8
+url: https://github.com/octolab/install/issues/8
 title: "ci/cd: change goimports check script"
 issueType: null
 labels:
@@ -29,6 +29,6 @@ closedAt: 2023-08-11T19:07:55Z
 
 **Motivation:** since v0.12.0 it supports cli, see kamilsk/go-tools/issues/29.
 
-<!-- 2023-08-11T19:07Z https://github.com/octomation/install/issues/8#issuecomment-1675242017
+<!-- 2023-08-11T19:07Z https://github.com/octolab/install/issues/8#issuecomment-1675242017
 fixed https://github.com/octomation/install/actions/runs/5836163552/job/15829185444, 1791595b24723166817e4d51c07d75bc4ecfc88e
 -->

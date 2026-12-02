@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs5uHFNb
 databaseId: 1847350107
 number: 10
-url: https://github.com/octomation/install/issues/10
+url: https://github.com/octolab/install/issues/10
 title: "ci/cd: find way to regenerate install scripts after godownloader update"
 issueType: null
 labels:

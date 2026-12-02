@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs56eP5O
 databaseId: 2054749774
 number: 38
-url: https://github.com/octomation/install/issues/38
+url: https://github.com/octolab/install/issues/38
 title: "deps: remove okteto"
 issueType: null
 labels:
@@ -16,13 +16,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2023-12-23T10:45:23Z
-updatedAt: 2023-12-23T10:45:24Z
+updatedAt: 2026-11-28T09:46:45Z
 lastEditedAt: null
-closedAt: null
+closedAt: 2026-11-28T09:46:45Z
 ---
 
 # deps: remove okteto

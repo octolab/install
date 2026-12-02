@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs5uHB5b
 databaseId: 1847336539
 number: 9
-url: https://github.com/octomation/install/issues/9
+url: https://github.com/octolab/install/issues/9
 title: "ci/cd: find way to trigger checking workflows when homebrew-tap was updated"
 issueType: null
 labels:

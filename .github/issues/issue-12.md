@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs5x1UmR
 databaseId: 1909803409
 number: 12
-url: https://github.com/octomation/install/issues/12
+url: https://github.com/octolab/install/issues/12
 title: "dev: up github cli to v2.35.0"
 issueType: null
 labels:
@@ -31,6 +31,6 @@ Details are here https://github.com/cli/cli/releases/tag/v2.35.0.
 
 Also, configure dependabot to update deps.
 
-<!-- 2023-10-03T14:20Z https://github.com/octomation/install/issues/12#issuecomment-1745079863
+<!-- 2023-10-03T14:20Z https://github.com/octolab/install/issues/12#issuecomment-1745079863
 fixed https://github.com/octomation/install/commit/62cefba312e2c5ed983810d9ed341011b62b2158
 -->

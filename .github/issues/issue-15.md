@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs5zf4hs
 databaseId: 1937737836
 number: 15
-url: https://github.com/octomation/install/issues/15
+url: https://github.com/octolab/install/issues/15
 title: "docs: remove -L option and provide wget example"
 issueType: null
 labels:

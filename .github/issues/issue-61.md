@@ -7,11 +7,11 @@ url: https://github.com/octolab/install/issues/61
 title: "vendor: investigate removing the vendored tools"
 issueType: Task
 labels:
-  - "effort: medium"
-  - "impact: medium"
+  - "type: improvement"
   - "scope: deps"
   - "scope: inventory"
-  - "type: improvement"
+  - "impact: medium"
+  - "effort: medium"
 assignees:
   - kamilsk
 milestone: null

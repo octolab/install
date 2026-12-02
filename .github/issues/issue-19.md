@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs51FT0u
 databaseId: 1964326190
 number: 19
-url: https://github.com/octomation/install/issues/19
+url: https://github.com/octolab/install/issues/19
 title: "ci/cd: fragile pipelines"
 issueType: null
 labels:

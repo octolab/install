@@ -3,7 +3,7 @@ code: null
 id: I_kwDOItGBGs5zf3r6
 databaseId: 1937734394
 number: 14
-url: https://github.com/octomation/install/issues/14
+url: https://github.com/octolab/install/issues/14
 title: "dev: fake static api"
 issueType: null
 labels:
@@ -39,7 +39,7 @@ curl install.octolab.org/lookup | jq '.godownloader' | bash -- -b /usr/local/bin
 - support wget and curl
 - friendly for https://github.com/octomation/taskfiles
 
-<!-- 2023-10-18T09:55Z https://github.com/octomation/install/issues/14#issuecomment-1768097103
+<!-- 2023-10-18T09:55Z https://github.com/octolab/install/issues/14#issuecomment-1768097103
 first step
 
 ```bash

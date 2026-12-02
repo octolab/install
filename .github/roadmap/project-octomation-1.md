@@ -103,7 +103,7 @@ closedAt: null
 - [ ] octomation/maintainer#175 — maintainance: sync with the go-tool template
 - [ ] octopot/stub#10 — ci/cd: add integration tests
 - [ ] octomation/go-service#173 — ci/cd: broken builds
-- [ ] [[issue-38]] — deps: remove okteto
+- [x] [[issue-38]] — deps: remove okteto
 - [ ] octomation/go-module#191 — dev: drop unsupported go versions
 - [ ] octomation/maintainer#193 — github: suggestion: reduce jitter
 - [ ] octomation/maintainer#197 — insights: deps: fetch data from deps.dev

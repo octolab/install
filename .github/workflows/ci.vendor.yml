@@ -14,7 +14,7 @@ on:
       - 'dist/vendor/**'
 
   # no schedule: a tool of GitHub changes only with its script; atlas may
-  # disappear from its server, which `catalog.mjs releases` reports
+  # disappear from its server, which this workflow reports when it runs
 
   workflow_dispatch:
     inputs:

@@ -1,0 +1,9 @@
+{
+  "_": "download_count of the assets of the release of each record, gh api 2026-12-05: what a build would pass to --downloads",
+  "counts": {
+    "maintainer": 237,
+    "indexit": 34,
+    "pulse": 13,
+    "reminders": 22
+  }
+}

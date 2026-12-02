@@ -26,11 +26,11 @@
     },
     "ci.service.yml": {
       "state": "disabled",
-      "reason": "the script installs nothing until the template has a stable release; its card says so"
+      "reason": "the script installs nothing until the template has a stable release"
     },
     "ci.tool.yml": {
       "state": "disabled",
-      "reason": "the script installs nothing until the template has a release; its card says so"
+      "reason": "the script installs nothing until the template has a release"
     }
   }
 }

@@ -3,3 +3,6 @@
 .claude
 .codex
 .mcp.json
+
+# the built site (AGENTS.md, Look at it)
+_site/

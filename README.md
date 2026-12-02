@@ -2,9 +2,9 @@
 
 # 📦 Install
 
-Installation scripts for OctoLab's products, served at
-[install.octolab.org](https://install.octolab.org/), with the catalog of what
-each one installs.
+Installation scripts for OctoLab's tools, served at
+[install.octolab.org](https://install.octolab.org/), with the page that lists
+them.
 
 ## 🧩 Installation
 
@@ -26,8 +26,8 @@ checksums the release publishes and installs its binaries into `-b`
 {fetch} | sh -s -- -b ~/.local/bin -d         # log each step
 ```
 
-The platforms of each script are on its card at
-[install.octolab.org](https://install.octolab.org/); the scripts of
+The platforms of a published tool are on its card at
+[install.octolab.org](https://install.octolab.org/); the older scripts of
 godownloader cover macOS and Linux on amd64 and arm64.
 
 As an alternative, you can use the [Homebrew tap](https://brew.octolab.org/)
@@ -35,47 +35,18 @@ for installation.
 
 ## 📦 Scripts
 
-What each script installs, from which release, and the project's own site:
-[install.octolab.org](https://install.octolab.org/). The tables below are
-generated from [docs/catalog.json](docs/catalog.json); how a script joins
-them is in [AGENTS.md](AGENTS.md).
+What each installer installs, from which release, and the project's own site:
+[install.octolab.org](https://install.octolab.org/); every version each one
+installs, with its command: the page of the tool,
+`https://install.octolab.org/catalog/<name>/`.
+A tool's installer and its card arrive with the tool's release, written by
+[octomation/install-action][install-action]; how a project joins, and what
+this repository does itself, is in [AGENTS.md](AGENTS.md).
 
-<!-- catalog:begin (generated from docs/catalog.json: node .github/scripts/catalog.mjs readme --write) -->
+### Third-party tools at a version pinned here
 
-### Tools in active development, each with its own site.
-
-| Script | What it is | Install |
-|:-------|:-----------|:--------|
-| [maintainer](https://maintainer.octolab.org/) | See all of your open source. Move it every day. | `curl -sSf https://install.octolab.org/maintainer \| sh -s -- -b ~/.local/bin` |
-| [Tact Reminders](https://reminders.octolab.org/) | See every deadline coming. | `curl -sSf https://install.octolab.org/reminders \| sh -s -- -b ~/.local/bin` |
-
-### Still served, no longer in active development.
-
-| Script | What it is | Install |
-|:-------|:-----------|:--------|
-| [godownloader](https://github.com/kamilsk/godownloader) <sup>fork</sup> | Install scripts from a GoReleaser config. | `curl -sSf https://install.octolab.org/godownloader \| sh -s -- -b ~/.local/bin` |
-| [goimports](https://github.com/kamilsk/go-tools) <sup>fork</sup> | Go imports, fixed and formatted. | `curl -sSf https://install.octolab.org/goimports \| sh -s -- -b ~/.local/bin` |
-| [golangci-lint](https://github.com/kamilsk/golangci-lint) <sup>fork</sup> | Fast linters runner for Go, with looppointer. | `curl -sSf https://install.octolab.org/golangci-lint \| sh -s -- -b ~/.local/bin` |
-| [sparkle](https://github.com/withsparkle/service) <sup>earlier project</sup> | A personal development framework and knowledge platform. | `curl -sSf https://install.octolab.org/sparkle \| sh -s -- -b ~/.local/bin` |
-| [go-service](https://go-service.octolab.org/) <sup>template</sup> | Template for a typical service written in Go. **Installs nothing today: the template has only a prerelease, and its archives no longer hold the serverctl binary this script asks for.** | `curl -sSf https://install.octolab.org/service \| sh -s -- -b ~/.local/bin` |
-| [go-tool](https://go-tool.octolab.org/) <sup>template</sup> | Template for a typical CLI tool written in Go. **Installs nothing today: the template has published no release yet.** | `curl -sSf https://install.octolab.org/tool \| sh -s -- -b ~/.local/bin` |
-
-### One run from a fresh Mac to a working one.
-
-| Script | What it is | Install |
-|:-------|:-----------|:--------|
-| [dotfiles](https://github.com/kamilsk/dotfiles) <sup>personal setup</sup> | A Mac set up for work, in one run. **Clones over SSH, from git@github.com: it needs a key that GitHub accepts.** | `curl -sSf https://install.octolab.org/dotfiles \| bash` |
-
-### Third-party tools at a version pinned here.
-
-| Script | What it is | Install |
-|:-------|:-----------|:--------|
-| [atlas](https://atlasgo.io/) | Declarative schema migrations with schema-as-code workflows. | `curl -sSf https://install.octolab.org/vendor/atlas \| bash -s -- ~/.local/bin` |
-| [gh](https://cli.github.com/) | GitHub’s official command line tool. | `curl -sSf https://install.octolab.org/vendor/gh \| bash -s -- ~/.local/bin` |
-| [gum](https://github.com/charmbracelet/gum) | A tool for glamorous shell scripts. | `curl -sSf https://install.octolab.org/vendor/gum \| bash -s -- ~/.local/bin` |
-| [jq](https://jqlang.org/) | Command-line JSON processor. | `curl -sSf https://install.octolab.org/vendor/jq \| bash -s -- ~/.local/bin` |
-
-<!-- catalog:end -->
+`dist/vendor/` holds installers of atlas, gh, gum and jq:
+`curl -sSf https://install.octolab.org/vendor/<tool> | bash -s -- ~/.local/bin`.
 
 The vendored tools serve the Taskfiles of OctoLab projects, whose
 `tools install` fetches them: each script installs one pinned release of the

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { catalogErrors, expectedSite, pagesCheck, resolvePath, scriptErrors, serve, settingsCheck } from './site.mjs'
+import { catalogErrors, expectedSite, pagesCheck, projectErrors, resolvePath, scriptErrors, serve, settingsCheck, workflowReport } from './site.mjs'
 
 const pages = { cname: 'install.octolab.org', https_enforced: true, build_type: 'workflow' }
 
@@ -28,20 +28,38 @@ test('Pages settings: source, domain and HTTPS enforcement', () => {
   assert.deepEqual(settingsCheck({ build_type: 'legacy' }, null, 'o/r'), [])
 })
 
-test('each card must fetch its own script from the site it is served on', () => {
-  // as copy.jsx renders it: one element per word
-  const words = (text) => text.split(' ').map((w) => `<span class="token">${w}</span>`).join(' ')
-  const card = (name, origin) => `<article class="row" data-script="${name}"><code><span>$ </span>${words(`curl -sSf ${origin}${name} | sh -s -- -b ~/.local/bin`)}</code></article>`
-  const items = [{ name: 'maintainer' }, { name: 'vendor/gum' }, { name: 'tool' }]
+test('each record has its card, which fetches its installer from this site', () => {
+  const card = (name, origin) => `<article class="card" id="tool-${name}"><div class="command"><code>curl -sSf ${origin}${name} | sh -s -- -b ~/.local/bin</code></div></article>`
   const site = 'https://install.octolab.org/'
-  // a page built for localhost, and a name that is only the prefix of another
-  const toolbox = '<article class="row" data-script="tool"><code><span>$ </span>curl -sSf https://install.octolab.org/toolbox | sh -s -- -b /usr/local/bin</code></article>'
-  const html = card('maintainer', site) + card('vendor/gum', 'http://localhost:4173/') + toolbox
-  const errors = catalogErrors(html, items, site)
+  // a page built for another origin, and a name that is only the prefix of another
+  const html = card('maintainer', site) + card('pulse', 'http://localhost:4173/') + '<article class="card" id="tool-tool"><code>curl -sSf https://install.octolab.org/toolbox | sh</code></article>'
+  const errors = catalogErrors(html, ['maintainer', 'pulse', 'tool'])
   assert.equal(errors.length, 2, errors.join('\n'))
-  assert.match(errors[0], /vendor\/gum does not fetch it from https:\/\/install\.octolab\.org\/vendor\/gum/)
-  assert.match(errors[1], /the card of tool does not fetch it from https:\/\/install\.octolab\.org\/tool;/)
-  assert.match(catalogErrors('<p>maintainer</p>', items.slice(0, 1), site)[0], /has no card/)
+  assert.match(errors[0], /the card of pulse does not fetch it from https:\/\/install\.octolab\.org\/pulse/)
+  assert.match(errors[1], /the card of tool does not fetch it/)
+  assert.match(catalogErrors('<p>maintainer</p>', ['maintainer'])[0], /has no card/)
+})
+
+test('every record has its page, with a row for each file of history', () => {
+  const page = (tag, rows) => ({ status: 200, text: `<div class="version">installer of <a href="r">${tag}</a>, Dec 1, 2026</div><section id="versions">${rows.map((t) => `<tr id="v-${t}"></tr>`).join('')}</section>` })
+  const records = [{ name: 'a', tag: 'v1.0.0' }, { name: 'b', tag: 'v2.0.0' }, { name: 'c', tag: 'v1.0.0' }, { name: 'd', tag: 'v3.0.0' }]
+  const versions = new Map([['a', [{ tag: 'v1.0.0' }, { tag: 'v0.9.0' }]], ['b', [{ tag: 'v2.0.0' }]], ['c', []], ['d', []]])
+  const errors = projectErrors({ a: page('v1.0.0', ['v1.0.0']), b: page('v1.9.0', ['v1.9.0']), c: { status: 404 }, d: page('v3.0.0', []) }, records, versions)
+  assert.equal(errors.length, 4, errors.join('\n'))
+  assert.match(errors[0], /^catalog\/a\/: no version v0\.9\.0 .* rebuild it/)
+  assert.match(errors[1], /^catalog\/b\/: the card does not name v2\.0\.0/)
+  assert.match(errors[2], /^catalog\/b\/: no version v2\.0\.0/)
+  assert.match(errors[3], /^catalog\/c\/: HTTP 404, want the page of c/)
+  // d: a record whose tag has no file of history (an older pin) is no error
+})
+
+test('a workflow off against settings.json is named with the way back', () => {
+  const report = workflowReport([
+    { name: 'Continuous delivery', path: '.github/workflows/cd.scripts.yml', state: 'disabled_manually' },
+    { name: 'ci (sparkle)', path: '.github/workflows/ci.sparkle.yml', state: 'disabled_manually' },
+  ], { 'ci.sparkle.yml': { state: 'disabled', reason: 'stays' } }, 'octolab/install')
+  assert.deepEqual(report.map(([s]) => s), ['fail', 'ok'])
+  assert.match(report[0][1], /gh workflow enable cd\.scripts\.yml -R octolab\/install/)
 })
 
 test('every script is served byte for byte', async () => {
@@ -53,14 +71,13 @@ test('every script is served byte for byte', async () => {
     ['vendor/c', Buffer.from('#!/bin/sh\n')],
   ], get)
   assert.equal(errors.length, 2, errors.join('\n'))
-  assert.match(errors[0], /https:\/\/x\/b: differs from dist\/b; the deployment is older/)
+  assert.match(errors[0], /https:\/\/x\/b: differs from the repository; the deployment is older/)
   assert.match(errors[1], /https:\/\/x\/vendor\/c: HTTP 404, want the script/)
 })
 
 function site() {
   const dir = mkdtempSync(join(tmpdir(), 'install-pages-'))
   mkdirSync(join(dir, 'vendor'))
-  mkdirSync(join(dir, '_next'))
   writeFileSync(join(dir, 'index.html'), '<html>home</html>')
   writeFileSync(join(dir, '404.html'), '<html>missing</html>')
   writeFileSync(join(dir, 'maintainer'), '#!/bin/sh\n')

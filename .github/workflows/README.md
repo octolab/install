@@ -67,7 +67,8 @@ flowchart LR
   over `vendor/`, `dotfiles` or `index.json` fails at once. A record under
   such a name stops the build too.
 - **The check of the records** is install-action's ([its reference, The check](https://install-action.octolab.org/reference/#the-check)):
-  `npx -y github:octomation/install-action#v0.3.1 check --root .`, with
+  `npx -y github:octomation/install-action#v0.3.1 check --root .` (CI pins
+  the commit of that tag), with
   `--gate required` on main. A refusal stops the build and the previous
   deployment stays online. That includes a record whose name `PUB_INSTALL` no
   longer admits: revoked the name, delete `catalog/<name>/` and
@@ -110,11 +111,11 @@ Already done for octolab/install; a fresh repository or a fork needs it once:
    `gh workflow enable <file> -R octolab/install`. The last two have a
    schedule, so a quiet repository disables them again after 60 days; the
    doctor reports it.
-4. Once the SHA-pinned workflows are on main, require SHA pins for the
-   repository, as `.github/settings.json` declares:
+4. Require SHA pins for the repository, as `.github/settings.json` declares:
    `gh api -X PUT repos/octolab/install/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true`.
-   Before that push the workflows on main still use tags, and the setting
-   would stop them.
+   Every `uses:` of the workflows and of `.github/actions` is pinned by SHA
+   already (`.github/scripts/workflows.test.mjs` refuses a tag), so the
+   setting stops nothing that runs here.
 5. Dispatch the delivery (`gh workflow run cd.scripts.yml -f reason="first deployment"`),
    then run `node .github/scripts/site.mjs doctor`.
 

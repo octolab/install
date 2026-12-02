@@ -27,7 +27,7 @@ Nothing on them about a tool is written here, and no other catalog is read.
 | `dist/<name>` of a release | godownloader, install-action v0.1.0–v0.2.0 | Replaceable: served while the name has no record. Once `catalog/<name>/` exists it is a leftover: not served, reported by the build until it is deleted |
 | `dist/vendor/<tool>` | by hand | Installers of atlas, gh, gum and jq at a pinned version, for `tools install` of the OctoLab Taskfiles (`bin/lib/tools/tools.bash`, through `@install` of `bin/lib/tools/_.bash`; atlas for octomation/optflow). Each holds the file and the SHA-256 of every platform |
 | `dist/dotfiles`, `dist/lookup` and other files | by hand | The site's own: served as they are |
-| `hub/` | by hand | The build of the site: `read.mjs` reads the records with their field `neighbors`, the files of `history/` and `dist/`; `display.mjs` holds the rules of display; `render.mjs` writes the page and the page of each project; `build.mjs` writes the site; `dist.mjs` checks the scripts of `dist/`; `names.mjs` checks names before admission; `scenarios.mjs` builds the states of the redesign on stubs (`hub/stubs/`) |
+| `hub/` | by hand | The build of the site: `read.mjs` reads the records with their field `neighbors`, the files of `history/` and `dist/`; `display.mjs` holds the rules of display; `render.mjs` writes the page and the page of each project; `build.mjs` writes the site; `dist.mjs` checks the scripts of `dist/`; `names.mjs` checks names before admission; `scenarios.mjs` builds the site on stubs (`hub/stubs/`) in its scenarios: this tree as it is, records with and without neighbours, an older form of a record, earlier versions, a small and an empty catalog |
 | `.github/workflows/`, `.github/scripts/` | by hand | `cd.scripts.yml` checks, builds and deploys; `site.mjs` checks Pages, smoke-tests the site, serves it locally and reports what is off |
 | `README.md` | by hand | How to install; the list of tools is the site's |
 
@@ -92,7 +92,7 @@ changelog says. The address of a card here, for the other catalogs, is
      paths (`hub/names.mjs`) and the incoming records with the check of
      install-action:
      `npx -y github:octomation/install-action#v0.3.1 check --root . --gate required`
-     (without `--gate` on a pull request). Only the directories of names,
+     (CI pins the commit of that tag; without `--gate` on a pull request). Only the directories of names,
      each a whole pair, valid by the schema, agreeing with its installer, and
      admitted by `PUB_INSTALL`. A refusal stops the build; the site keeps
      its last good deployment. A record whose name was revoked while its
@@ -132,6 +132,14 @@ of its other catalogs to `publish` (input `links`, from the helper `link` of
 each action it uses); install-action cuts them to the table above and writes
 `neighbors`. A publication of a tag older than the record's writes the file
 of that version only: the record, the installer and `/<name>` stay.
+
+A record has no derived form in this channel: the first publication of a
+project writes its record and the file of its version, and the history of
+earlier versions grows by publishing their tags. A project whose
+`dist/<name>` installed older tags sets the action's `since` at its first
+publication, to the oldest release of the same layout: without it the
+record takes the address and a pinned older tag is refused. Until a project
+publishes, its `dist/<name>` is served and named on the page.
 
 ### Admit a name
 
@@ -274,7 +282,7 @@ node .github/scripts/site.mjs serve _site --port 4173 &
 node .github/scripts/site.mjs smoke http://localhost:4173/ --retries 0
 ```
 
-The states of the hub build on stubs, without the network:
+The build scenarios run on stubs, without the network:
 `node hub/scenarios.mjs all` writes each into `hub/out/<scenario>/`
 (`as-is`: this tree; `target`, `mixed`: the records and files of history of
 `hub/stubs/`; `no-neighbours`; `history`: earlier versions and a saved
@@ -299,67 +307,6 @@ the domain. `site.mjs doctor` runs the same checks locally, reports the
 default token of workflows when it can write, and lists the workflows that
 are off, with the ones `.github/settings.json` keeps off on purpose. The
 workflows are described in [.github/workflows/README.md](.github/workflows/README.md).
-
-## Owner's steps
-
-The move to the new contract of install-action, in this order (the hub
-moves first, the projects after it):
-
-1. **Pin install-action by SHA**, the commit of its tag v0.3.1: the check
-   of `cd.scripts.yml` runs `npx …#<sha> # v0.3.1` (npm takes a commit in a
-   git reference). The texts
-   that show the command (this file, `.github/workflows/README.md`) keep the
-   tag as an example.
-2. **Commit the change of this branch.**
-3. **Turn on `sha_pinning_required`** once the commit of step 2 is on main,
-   as `.github/settings.json` declares (`.github/workflows/README.md`, Set up
-   GitHub, step 4). Off on GitHub today: until then a tag in `uses:` still
-   runs.
-4. **Add pulse to `PUB_INSTALL`** before pulse's first publication. Skipped: that
-   publication is refused, and the action prints the command to the owner.
-5. **Give the App Variables: read** and accept its request of permissions:
-   `publish` reads `PUB_INSTALL` with the token of the App.
-6. **Move the projects** to install-action v0.3.1 (its skill: `cd.hub.yml`,
-   `check` in CI). Until a project does, its `dist/<name>` is served and named
-   on the page. A project whose `dist/<name>` installed older tags sets the
-   action's `since` at its first publication, to the oldest release of the
-   same layout: without it the record takes the address and a pinned older
-   tag is refused. maintainer: `since: v0.6.2` today; finding its oldest
-   release of that layout is a debt.
-7. **After a project's first record, delete its `dist/<name>`** (a leftover;
-   the build warns until then).
-8. **Filling the history at once** is not needed: a record has no derived
-   form in this channel, and the first publication of each project writes the
-   file of its version. The history of earlier versions grows by publishing
-   their tags (an older tag writes its own file only).
-
-## What changed against the previous hub
-
-- **Gone:** the Nextra site of `docs/` with its npm dependencies and its
-  Dependabot entry; the manual catalog `docs/catalog.json` and its icons
-  `docs/public/icons/`; the social preview `docs/public/og.png`;
-  `.github/scripts/catalog.mjs` and its tests and fixtures (the check of
-  `docs/catalog.json`, the README block, the assembly, the links and the
-  releases); the job `describe` that failed until every script had an entry;
-  the job `links`, which asked every site, release note and release the
-  page linked; `bin/lib/docs/`; the generated catalog block of `README.md`.
-- **In their place:** the records of install-action, with their field
-  `neighbors`, and their files of history are the page's only sources about
-  a tool; the check of install-action stops a bad record; a project
-  refreshes its card by publishing again; `hub/dist.mjs` keeps
-  the checks of the scripts of `dist/` that `catalog.mjs` made, the
-  platforms included; `hub/names.mjs` keeps the check before admission, now
-  in every build.
-- **Lost, with nothing in their place:** nothing looks for a newer release,
-  so a publication that did not run, or failed, is no longer reported
-  (`releases` did); no link of the page is asked
-  whether it answers (`links` did); the tags of `dist/vendor/*` are no longer
-  compared with their releases, nor atlas's files with its server, on a
-  schedule: `ci.vendor` installs them on a push to `dist/vendor/` only.
-- **Still by hand, and why:** the scripts of `dist/` that are the hub's own
-  (vendored tools, the setup script): no project publishes them; the texts of
-  the page (`hub/render.mjs`): they describe the hub, not a tool;
-  `PUB_INSTALL`: the owner's to give.
 
 ## Ground rules
 

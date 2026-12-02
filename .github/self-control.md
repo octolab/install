@@ -15,9 +15,9 @@ publication of each project by install-action v0.3.1.
 - [ ] **The pages of the projects answer.** When indexit, maintainer, pulse
   and reminders have published, `https://install.octolab.org/catalog/<name>/`
   answers 200 for each, and `/indexit` and `/pulse` serve their installers.
-  octolab/homebrew-tap links to these pages: run its `Documentation delivery`
-  by hand and see `Checking links` green. If a page is missing, look at the
-  run of `cd.scripts` that the publication started.
+  The other catalogs link to these pages from the records of these projects.
+  If a page is missing, look at the run of `cd.scripts` that the publication
+  started.
 - [ ] **The leftovers of `dist/` go.** Once `catalog/maintainer/` and
   `catalog/reminders/` exist, delete `dist/maintainer` and `dist/reminders`
   in a commit of their own: the build warns about each until then.
@@ -33,16 +33,11 @@ publication of each project by install-action v0.3.1.
   (46c7fbb) replaced the work both describe for the old site. Close each
   with a comment that names the commit.
 
-## Other repositories
-
-- [ ] **Dependabot of the workflows' own actions.** Since 2026-11-28 the
-  working copies of about 20 repositories in `~/Development/public` and
-  `~/Development/private` hold an uncommitted `.github/dependabot.yml`:
-  `directories` with `/.github/actions/*`, weekly on Monday, without
-  `open-pull-requests-limit` but for the security-only `limit: 0`. Proven when
-  `git status --porcelain .github/dependabot.yml` is empty in each.
-
 ## Later
 
+- [ ] **The `since` of maintainer.** Its publication sets `since: v0.6.2`;
+  the installer of its record refuses a pinned tag older than that, which
+  `dist/maintainer` installed. Find the oldest release of the same layout
+  and set it as `since` in maintainer's publication.
 - [ ] **#61: removing `dist/vendor/`.** Find its callers first: `tools
   install` of the OctoLab Taskfiles and octomation/optflow.

@@ -91,7 +91,7 @@ changelog says. The address of a card here, for the other catalogs, is
      reaches the site, checks the admitted names against the site's own
      paths (`hub/names.mjs`) and the incoming records with the check of
      install-action:
-     `npx -y github:octomation/install-action#v0.3.1 check --root . --gate required`
+     `npx -y github:octomation/install-action#v0.3.2 check --root . --gate required`
      (CI pins the commit of that tag; without `--gate` on a pull request). Only the directories of names,
      each a whole pair, valid by the schema, agreeing with its installer, and
      admitted by `PUB_INSTALL`. A refusal stops the build; the site keeps
@@ -176,7 +176,7 @@ when done by hand:
 3. Check the working copy with the value the variable has now:
 
    ```sh
-   PUB_INSTALL="$(gh variable get PUB_INSTALL --org octolab)" npx -y github:octomation/install-action#v0.3.1 check --root . --gate required
+   PUB_INSTALL="$(gh variable get PUB_INSTALL --org octolab)" npx -y github:octomation/install-action#v0.3.2 check --root . --gate required
    ```
 
 4. Push. Until step 2 is on `main`, every build of the site stops at its

@@ -98,7 +98,7 @@ jobs:
         run: |
           set -- --root .
           if [ -n "${GATE}" ]; then set -- "$@" --gate "${GATE}"; fi
-          npx -y github:octomation/install-action#839633ba46a86f4fd4933ca3c1fe4b00e63f96c1 check "$@" # v0.3.1
+          npx -y github:octomation/install-action#60257c148fa86fb0be2ad2834b2d7a6ec925cef3 check "$@" # v0.3.2
 
   build:
     name: Building

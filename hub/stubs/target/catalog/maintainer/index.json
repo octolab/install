@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "published",
   "repository_id": 325270885,
   "repository": "octomation/maintainer",
@@ -16,7 +16,7 @@
     "title": "I'm a maintainer",
     "about": "Contribution assistant for open-source projects.",
     "description": null,
-    "emoji": "👨‍🔧",
+    "emoji": "\ud83d\udc68\u200d\ud83d\udd27",
     "url": "https://maintainer.octolab.org/",
     "kind": "service",
     "theme": "dev-workflow",
@@ -43,6 +43,19 @@
   "script": "install.sh",
   "version_command": null,
   "notice": null,
+  "link": {
+    "url": "https://install.octolab.org/catalog/maintainer/",
+    "install": [
+      {
+        "id": "curl",
+        "command": "curl -sSf https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin"
+      },
+      {
+        "id": "wget",
+        "command": "wget -qO- https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/maintainer/",

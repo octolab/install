@@ -5,13 +5,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { description, notes, release, shelf, state, whatsNew } from './display.mjs'
-import { installerPath, READERS, readDist, readHistory, readNeighbors, readRecords } from './read.mjs'
+import { installerPath, READERS, readDist, readHistory, readNeighbors, readOwnLink, readRecords } from './read.mjs'
 import { page } from './render.mjs'
 
-const rec = (over = {}, project = {}) => READERS[2]({
-  schema: 2, profile: 'published', repository_id: 1, repository: 'o/x', tag: 'v1.0.0', sha: 'a'.repeat(40),
+// The card's own link and the commands of a version, as install-action
+// writes them for install.octolab.org
+const ways = (served, tag = '') => ['curl -sSf', 'wget -qO-'].map((get, i) => ({ id: i ? 'wget' : 'curl', command: `${get} https://install.octolab.org/${served} | sh -s -- -b ~/.local/bin${tag ? ' ' + tag : ''}` }))
+const linkOf = (name) => ({ url: `https://install.octolab.org/catalog/${name}/`, install: ways(name) })
+
+const rec = (over = {}, project = {}) => READERS[1]({
+  schema: 1, profile: 'published', repository_id: 1, repository: 'o/x', tag: 'v1.0.0', sha: 'a'.repeat(40),
   published_at: '2026-12-01T00:00:00Z', slogan: null, links: { release: 'https://github.com/o/x/releases/tag/v1.0.0' },
-  publisher: 'octomation/install-action@v0.3.1', icon: null,
+  publisher: 'octomation/install-action@v0.3.3', icon: null, link: linkOf('x'),
   project: { name: 'x', title: 'X', about: 'Does x.', description: 'X does a lot of things.', emoji: null, url: null, kind: 'cli', theme: null, family: null, status: 'active', archived: false, fork: false, upstream: null, license: null, ...project },
   since: 'v1.0.0', platforms: ['linux/amd64'], binaries: ['x'], checksum: 'sha256', layout: 'b'.repeat(64), script: 'install.sh', ...over,
 })
@@ -68,19 +73,26 @@ test('neighbors: the declared neighbours and fields only; a bad fact alone, a li
   assert.deepEqual(readNeighbors(undefined), {})
   assert.deepEqual(readNeighbors([1], (m) => w.push(m)), {})
 })
-test('schema 1 reads with nulls for what it does not carry, and no neighbour', () => {
-  const r = READERS[1]({ schema: 1, name: 'x', project: { title: null, emoji: '📅', about: 'A.', url: null }, repository: 'o/x', repository_id: 1, tag: 'v1.0.0', since: 'v0.1.0', sha: 'a'.repeat(40), published_at: '2026-12-01T00:00:00Z', platforms: ['linux/amd64'], binaries: ['x'], checksum: 'sha256', layout: 'b'.repeat(64), script: 'install.sh', links: { release: 'https://github.com/o/x/releases/tag/v1.0.0' }, publisher: 'octomation/install-action@v0.3.0' })
-  assert.equal(r.project.description, null)
-  assert.equal(r.project.fork, false)
-  assert.equal(shelf(r), 'live')
-  assert.deepEqual(r.neighbors, {})
-  assert.equal(whatsNew(r), null)
+test('the card of schema 1 carries its link: the page and the commands, curl first, as they are', () => {
+  const r = rec()
+  assert.deepEqual(r.link, linkOf('x'))
+  assert.equal(readOwnLink({ url: 'https://install.octolab.org/catalog/x/', install: [{ id: 'curl', command: 'curl -sSf https://install.octolab.org/x | sh' }] }).install.length, 1)
+  for (const bad of [undefined, null, {}, { url: 'http://install.octolab.org/catalog/x/', install: ways('x') }, { url: 'https://install.octolab.org/catalog/x/' }, { url: 'https://install.octolab.org/catalog/x/', install: [] }, { url: 'https://install.octolab.org/catalog/x/', install: ways('x').reverse() }, { url: 'https://install.octolab.org/catalog/x/', install: [{ id: 'curl', command: 'a\nb' }] }])
+    assert.equal(readOwnLink(bad), null, JSON.stringify(bad))
 })
-test('a record of an unknown schema stops the build', () => {
-  const root = mkdtempSync(join(tmpdir(), 'hub-test-'))
-  mkdirSync(join(root, 'catalog/x'), { recursive: true })
-  writeFileSync(join(root, 'catalog/x/index.json'), JSON.stringify({ schema: 99 }))
-  assert.throws(() => readRecords(root), /schema 99/)
+test('a card of another schema, or without its link of this site, stops the build with the fix', () => {
+  const one = (raw) => {
+    const root = mkdtempSync(join(tmpdir(), 'hub-test-'))
+    mkdirSync(join(root, 'catalog/x'), { recursive: true })
+    writeFileSync(join(root, 'catalog/x/index.json'), JSON.stringify(raw))
+    return () => readRecords(root)
+  }
+  assert.throws(one({ schema: 99 }), /schema 99 is not read by this site$/)
+  const card = { ...rec(), project: { name: 'x', title: 'X' }, link: linkOf('x') }
+  assert.throws(one({ ...card, schema: 2, link: undefined }), /schema 2 is not read by this site: the card of install-action v0\.3\.1 to v0\.3\.2, which this site no longer reads: rewrite the cards with install-action v0\.3\.3 or later \(install-action rewrite --root \. --catalog-url https:\/\/install\.octolab\.org\), or publish again$/)
+  assert.throws(one({ ...card, link: undefined }), /catalog\/x\/index\.json: no link of its own/)
+  assert.throws(one({ ...card, link: { ...linkOf('x'), url: 'https://install.example.org/catalog/x/' } }), /link\.url "https:\/\/install\.example\.org\/catalog\/x\/" is not the page of x at https:\/\/install\.octolab\.org\/: rewrite the cards/)
+  assert.doesNotThrow(one(card))
 })
 test('the page shows the values of the record and no null; a neighbour only from neighbors', () => {
   const r = { ...rec({}, { title: null, about: null, description: null, url: null }), script: '/dev/null', iconFile: null }
@@ -112,7 +124,8 @@ test('the cases of the rules of display, 1 to 6', () => {
   const { cases } = JSON.parse(readFileSync(FIXTURE, 'utf8'))
   for (const c of cases) {
     const raw = c.input.record
-    const r = (raw.schema === 1 ? READERS[1] : READERS[2])({ schema: 2, ...raw })
+    // the fixture is shared by the catalogs; this site reads one schema
+    const r = READERS[1]({ ...raw, schema: 1 })
     const d = description(r)
     const w = whatsNew(r)
     const e = c.expected
@@ -127,12 +140,16 @@ test('the cases of the rules of display, 1 to 6', () => {
 function hub({ versions = [], installers = {} } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'hub-h-'))
   mkdirSync(join(root, 'catalog/x'), { recursive: true })
-  const raw = { schema: 2, profile: 'published', repository_id: 1, repository: 'o/x', tag: 'v1.0.0', sha: 'a'.repeat(40), published_at: '2026-12-01T00:00:00Z', slogan: null, links: { release: 'https://github.com/o/x/releases/tag/v1.0.0' }, publisher: 'octomation/install-action@v0.5.0', icon: null, project: { name: 'x', title: 'X', about: 'Does x.', description: null, emoji: null, url: null, kind: 'cli', theme: null, family: null, status: 'active', archived: false, fork: false, upstream: null, license: null }, since: 'v0.9.0', platforms: ['linux/amd64'], binaries: ['x'], checksum: 'sha256', layout: 'b'.repeat(64), script: 'install.sh' }
+  const raw = { schema: 1, profile: 'published', repository_id: 1, repository: 'o/x', tag: 'v1.0.0', sha: 'a'.repeat(40), published_at: '2026-12-01T00:00:00Z', slogan: null, links: { release: 'https://github.com/o/x/releases/tag/v1.0.0' }, publisher: 'octomation/install-action@v0.5.0', icon: null, project: { name: 'x', title: 'X', about: 'Does x.', description: null, emoji: null, url: null, kind: 'cli', theme: null, family: null, status: 'active', archived: false, fork: false, upstream: null, license: null }, since: 'v0.9.0', platforms: ['linux/amd64'], binaries: ['x'], checksum: 'sha256', layout: 'b'.repeat(64), script: 'install.sh', version_command: null, notice: null, link: linkOf('x') }
   writeFileSync(join(root, 'catalog/x/index.json'), JSON.stringify(raw))
   writeFileSync(join(root, 'catalog/x/install.sh'), '#!/bin/sh\n# current\n')
   mkdirSync(join(root, 'history/x'), { recursive: true })
   for (const [p, body] of Object.entries(installers)) writeFileSync(join(root, p), body)
-  for (const v of versions) writeFileSync(join(root, 'history/x', `${v.tag}.json`), JSON.stringify({ schema: 1, repository_id: 1, sha: 'a'.repeat(40), published_at: '2026-12-01T00:00:00Z', profile: 'published', publisher: 'octomation/install-action@v0.5.0', platforms: ['linux/amd64'], layout: 'b'.repeat(64), installer: 'catalog/x/install.sh', ...v }))
+  for (const v of versions) {
+    const installer = v.installer ?? 'catalog/x/install.sh'
+    const served = installer === 'catalog/x/install.sh' ? 'x' : installer
+    writeFileSync(join(root, 'history/x', `${v.tag}.json`), JSON.stringify({ schema: 1, repository_id: 1, sha: 'a'.repeat(40), published_at: '2026-12-01T00:00:00Z', profile: 'published', publisher: 'octomation/install-action@v0.5.0', platforms: ['linux/amd64'], layout: 'b'.repeat(64), installer, install: ways(served, v.tag), ...v }))
+  }
   return root
 }
 
@@ -153,19 +170,36 @@ test('history: a file per version, each with the installer of its layout', async
   const html = readFileSync(join(out, 'catalog/x/index.html'), 'utf8')
   assert.ok(html.indexOf('id="v-v1.0.0"') < html.indexOf('id="v-v0.9.0"'), 'newest first')
   assert.match(html, /curl -sSf https:\/\/install\.octolab\.org\/x \| sh -s -- -b ~\/\.local\/bin v1\.0\.0/)
+  // the card's two ways, from its link
+  assert.match(html, /<code><span>\$<\/span> curl -sSf https:\/\/install\.octolab\.org\/x \| sh -s -- -b ~\/\.local\/bin<\/code>/)
+  assert.match(html, /<code><span>\$<\/span> wget -qO- https:\/\/install\.octolab\.org\/x \| sh -s -- -b ~\/\.local\/bin<\/code>/)
   assert.match(html, /curl -sSf https:\/\/install\.octolab\.org\/history\/x\/install\.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\.sh \| sh -s -- -b ~\/\.local\/bin v0\.9\.0/)
   assert.match(html, /First · <a href="https:\/\/x\.example\/changelog\/v0\.9\.0\/">release notes<\/a>/)
+  // the pin of the card is the command of the file of its since, the installer of its layout: no tag glued to the card's line
+  const main = readFileSync(join(out, 'index.html'), 'utf8')
+  assert.match(main, /<dt>Pin v0\.9\.0<\/dt><dd><div class="command small"><code><span>\$<\/span> curl -sSf https:\/\/install\.octolab\.org\/history\/x\/install\.c{64}\.sh \| sh -s -- -b ~\/\.local\/bin v0\.9\.0<\/code>/)
   assert.match(html, /Dec 1, 2026/)
   assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /\bnull\b|undefined|Invalid Date/)
 })
+test('the pin: the file of since, else of the tag of the record; no file, no row', async () => {
+  const { build } = await import('./build.mjs')
+  const pinOf = (root) => {
+    const out = mkdtempSync(join(tmpdir(), 'hub-out-'))
+    build({ root, out, now: new Date('2026-12-05T00:00:00Z') })
+    return readFileSync(join(out, 'index.html'), 'utf8').match(/<dt>Pin[^<]*<\/dt><dd><div class="command small"><code><span>\$<\/span> ([^<]*)<\/code>/)?.slice(0, 2) ?? null
+  }
+  assert.deepEqual(pinOf(hub({ versions: [{ tag: 'v1.0.0' }] }))[1], 'curl -sSf https://install.octolab.org/x | sh -s -- -b ~/.local/bin v1.0.0')
+  assert.equal(pinOf(hub()), null)
+})
 test('history: a version of the record without its file is a warning; a file this site cannot read is not shown', () => {
   const w = []
-  const root = hub({ versions: [{ tag: 'v0.9.0', repository_id: 2 }, { tag: 'v0.8.0', platforms: [] }] })
+  const root = hub({ versions: [{ tag: 'v0.9.0', repository_id: 2 }, { tag: 'v0.8.0', platforms: [] }, { tag: 'v0.6.0', install: undefined }, { tag: 'v0.5.0', install: ways('x', 'v0.5.0').reverse() }] })
   writeFileSync(join(root, 'history/x/v0.7.0.json'), '{')
   mkdirSync(join(root, 'history/gone'))
   const h = readHistory(root, readRecords(root), w)
   assert.equal(h.get('x').length, 0)
-  assert.deepEqual(w.map((m) => m.replace(/:.*/, '')), ['history/gone/', 'history/x/v0.7.0.json', 'history/x/v0.8.0.json', 'history/x/v0.9.0.json', 'history/x/v1.0.0.json'])
+  assert.deepEqual(w.map((m) => m.replace(/:.*/, '')), ['history/gone/', 'history/x/v0.5.0.json', 'history/x/v0.6.0.json', 'history/x/v0.7.0.json', 'history/x/v0.8.0.json', 'history/x/v0.9.0.json', 'history/x/v1.0.0.json'])
+  assert.ok(w.includes('history/x/v0.6.0.json: install is not the commands of its installer, curl first, not shown'), w.join('\n'))
 })
 test('history: an installer outside history/<name>/, or missing, stops the build', () => {
   for (const installer of ['../x.sh', 'history/y/install.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.sh', 'dist/x', 'history/x/../../etc/install.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.sh', 'history/x/v1.0.0.json', 'history/x/install.c.sh'])
@@ -209,7 +243,7 @@ test('a record takes the address of a release script of dist/, never of a file t
   const root = mkdtempSync(join(tmpdir(), 'hub-'))
   const stub = join(import.meta.dirname, 'stubs/target/catalog/indexit')
   mkdirSync(join(root, 'catalog/dotfiles'), { recursive: true })
-  for (const f of ['index.json', 'install.sh']) writeFileSync(join(root, 'catalog/dotfiles', f), readFileSync(join(stub, f), 'utf8').replaceAll('"indexit"', '"dotfiles"'))
+  for (const f of ['index.json', 'install.sh']) writeFileSync(join(root, 'catalog/dotfiles', f), readFileSync(join(stub, f), 'utf8').replaceAll('indexit', 'dotfiles'))
   mkdirSync(join(root, 'dist'), { recursive: true })
   writeFileSync(join(root, 'dist/dotfiles'), readFileSync(join(import.meta.dirname, '../dist/dotfiles')))
   assert.throws(() => build({ root, out: join(root, '_site'), now: new Date() }), /takes dist\/dotfiles, a file this site keeps as its own/)
@@ -220,7 +254,7 @@ test('a record under the name of a directory of dist/ stops the build with its r
   const root = mkdtempSync(join(tmpdir(), 'hub-'))
   const stub = join(import.meta.dirname, 'stubs/target/catalog/indexit')
   mkdirSync(join(root, 'catalog/vendor'), { recursive: true })
-  for (const f of ['index.json', 'install.sh']) writeFileSync(join(root, 'catalog/vendor', f), readFileSync(join(stub, f), 'utf8').replaceAll('"indexit"', '"vendor"'))
+  for (const f of ['index.json', 'install.sh']) writeFileSync(join(root, 'catalog/vendor', f), readFileSync(join(stub, f), 'utf8').replaceAll('indexit', 'vendor'))
   mkdirSync(join(root, 'dist/vendor'), { recursive: true })
   writeFileSync(join(root, 'dist/vendor/gum'), readFileSync(join(import.meta.dirname, '../dist/vendor/gum')))
   assert.throws(() => build({ root, out: join(root, '_site'), now: new Date() }), /takes dist\/vendor\/, a directory this site keeps/)

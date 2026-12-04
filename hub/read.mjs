@@ -6,57 +6,19 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
+// Where this site is served: the link of every card is its page here.
+export const ORIGIN = 'https://install.octolab.org/'
+
 // The numbers of a record this site reads, and how. A record of another
 // number stops the build: the hub moves its reader first (AGENTS.md,
 // "Move to another version of install-action").
 export const READERS = {
-  // install-action v0.3.0: a project card of four fields, no axes, no flags.
+  // The card of every hub, schema 1: the common core, the fields of the
+  // channel and the card's own link, what publish of install-action v0.3.3
+  // writes (schema/install.cue of install-action, #Record). The page shows
+  // the commands of the link as they are and derives none.
   1: (raw) => ({
     schema: 1,
-    // what schema 1 does not carry: the page derives none of it and shows no
-    // neighbour (no field neighbors)
-    absent: ['slogan', 'description', 'kind', 'theme', 'family', 'status', 'archived', 'fork', 'upstream', 'license', 'icon', 'neighbors'],
-    profile: 'published',
-    name: raw.name,
-    repository_id: raw.repository_id,
-    repository: raw.repository,
-    tag: raw.tag,
-    sha: raw.sha,
-    published_at: raw.published_at,
-    slogan: null,
-    release: raw.links?.release ?? null,
-    publisher: raw.publisher,
-    project: {
-      title: raw.project?.title ?? null,
-      about: raw.project?.about ?? null,
-      description: null,
-      emoji: raw.project?.emoji ?? null,
-      url: raw.project?.url ?? null,
-      kind: null,
-      theme: null,
-      family: null,
-      status: null,
-      archived: false,
-      fork: false,
-      upstream: null,
-      license: null,
-    },
-    icon: null,
-    since: raw.since,
-    platforms: raw.platforms,
-    binaries: raw.binaries,
-    checksum: raw.checksum,
-    layout: null,
-    version_command: null,
-    notice: null,
-    neighbors: {},
-  }),
-  // The record of the common core, version 1, with the fields of the
-  // channel: what publish of install-action v0.3.1 writes (schema/install.cue
-  // of install-action, #RecordV2).
-  2: (raw) => ({
-    schema: 2,
-    absent: [],
     profile: raw.profile,
     name: raw.project?.name,
     repository_id: raw.repository_id,
@@ -90,9 +52,15 @@ export const READERS = {
     layout: raw.layout ?? null,
     version_command: raw.version_command ?? null,
     notice: raw.notice ?? null,
+    link: readOwnLink(raw.link),
     // readRecords reads it again to name the record in its warnings
     neighbors: readNeighbors(raw.neighbors),
   }),
+}
+
+// What a schema of a record this site does not read means, and its fix.
+const FORMER = {
+  2: 'the card of install-action v0.3.1 to v0.3.2, which this site no longer reads: rewrite the cards with install-action v0.3.3 or later (install-action rewrite --root . --catalog-url https://install.octolab.org), or publish again',
 }
 
 // The records of catalog/, sorted by name. Throws on a record this site
@@ -106,10 +74,12 @@ export function readRecords(root, warnings = []) {
     if (!statSync(path).isDirectory()) continue
     const raw = JSON.parse(readFileSync(join(path, 'index.json'), 'utf8'))
     const read = READERS[raw.schema]
-    if (!read) throw new Error(`catalog/${name}/index.json: schema ${JSON.stringify(raw.schema)} is not read by this site`)
+    if (!read) throw new Error(`catalog/${name}/index.json: schema ${JSON.stringify(raw.schema)} is not read by this site${FORMER[raw.schema] ? `: ${FORMER[raw.schema]}` : ''}`)
     const r = read(raw)
     if (r.name !== name) throw new Error(`catalog/${name}/index.json: names ${JSON.stringify(r.name)}`)
-    if (r.schema === 2) r.neighbors = readNeighbors(raw.neighbors, (w) => warnings.push(`catalog/${name}/index.json: neighbors${w}`))
+    if (!r.link) throw new Error(`catalog/${name}/index.json: no link of its own, { url, install } with the command curl: the check of install-action refuses such a card`)
+    if (r.link.url !== `${ORIGIN}catalog/${name}/`) throw new Error(`catalog/${name}/index.json: link.url ${JSON.stringify(r.link.url)} is not the page of ${name} at ${ORIGIN}: rewrite the cards with install-action rewrite --root . --catalog-url ${ORIGIN.slice(0, -1)}`)
+    r.neighbors = readNeighbors(raw.neighbors, (w) => warnings.push(`catalog/${name}/index.json: neighbors${w}`))
     r.script = join(path, 'install.sh')
     r.iconFile = r.icon && existsSync(join(path, r.icon)) ? join(path, r.icon) : null
     out.push(r)
@@ -182,6 +152,24 @@ function readLink(key, raw, warn) {
   return link
 }
 
+// The commands of one way to install each: { id, command } of a known form,
+// curl first. null when one is not of the form or curl is missing: the
+// schema of install-action makes both ways, curl then wget.
+function readWays(raw) {
+  if (!Array.isArray(raw) || !raw.length) return null
+  if (!raw.every((c) => obj(c) && test(ID, c.id) && line(c.command))) return null
+  const ways = raw.map((c) => ({ id: c.id, command: c.command }))
+  return ways[0].id === 'curl' ? ways : null
+}
+
+// The card's own link: its page and the commands that install the current
+// version. null when it is not of the form, and the build stops.
+export function readOwnLink(raw) {
+  if (!obj(raw) || !test(URL, raw.url)) return null
+  const install = readWays(raw.install)
+  return install ? { url: raw.url, install } : null
+}
+
 // The field neighbors of a record: the declared neighbours with a good link.
 // Absent is no neighbour; a field that is not an object is a warning.
 export function readNeighbors(raw, warn = () => {}) {
@@ -244,6 +232,7 @@ export function readHistory(root, records, warnings = []) {
         platforms: v.platforms,
         layout: v.layout,
         installer: inst,
+        install: readWays(v.install),
       })
     }
   }
@@ -273,5 +262,6 @@ function versionError(v, r, file) {
   if (!Array.isArray(v.platforms) || !v.platforms.length || !v.platforms.every((p) => test(PLATFORM, p))) return 'platforms is not a list of os/arch'
   if (!test(/^[0-9a-f]{64}$/, v.layout)) return 'layout is not a sha256'
   if (v.tag === r.tag && r.layout && v.layout !== r.layout) return `layout differs from the record's of the same tag`
+  if (!readWays(v.install)) return 'install is not the commands of its installer, curl first'
   return null
 }

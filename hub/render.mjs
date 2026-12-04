@@ -7,8 +7,9 @@
 // build. A neighbour comes from the field neighbors of the record only.
 
 import { description, notes, release, shelf, state, whatsNew } from './display.mjs'
+import { ORIGIN } from './read.mjs'
 
-export const ORIGIN = 'https://install.octolab.org/'
+export { ORIGIN }
 
 // Section titles: the page's own text, one line per value of the theme
 // dictionary; a new value without a line takes its own name.
@@ -32,7 +33,10 @@ const osOf = (r) => [...new Set(r.platforms.map((p) => p.split('/')[0] === 'darw
 const archOf = (r) => [...new Set(r.platforms.map((p) => p.split('/')[1]))]
 const check = (r) => r.version_command ?? `command -v ${r.binaries[0]}`
 const source = (r) => `https://github.com/octolab/install/blob/main/catalog/${r.name}/install.sh`
-export const curl = (name, tag = '') => `curl -sSf ${ORIGIN}${name} | sh -s -- -b ~/.local/bin${tag ? ' ' + tag : ''}`
+// The commands are those of the card's link and of the file of each
+// version, as install-action wrote them: the page derives none.
+const way = (install, id) => install?.find((c) => c.id === id)?.command ?? null
+export const curl = (r) => way(r.link.install, 'curl')
 // The page of a project: the address the neighbours link to for a card
 export const projectPath = (name) => `catalog/${name}/`
 
@@ -66,13 +70,23 @@ function otherWays(r) {
   return rows
 }
 
+// The command that pins a release: the one of the file of history of the
+// oldest release the installer installs, else of the record's own tag, as
+// install-action wrote it; no file, no row.
+function pin(ctx, r) {
+  const versions = ctx.history?.get(r.name) ?? []
+  const v = versions.find((x) => x.tag === r.since) ?? versions.find((x) => x.tag === r.tag)
+  const cmd = v && versionCommand(v)
+  return cmd ? `<dt>Pin ${esc(v.tag)}</dt><dd>${command(cmd, 'small')}</dd>` : null
+}
+
 function details(ctx, r) {
   const rows = [
-    `<dt>Pin</dt><dd>${command(curl(r.name, r.since), 'small')}</dd>`,
+    pin(ctx, r),
     `<dt>Checked range</dt><dd><code>${esc(r.since)}</code> – <code>${esc(r.tag)}</code>; newer releases install, the record has not checked them</dd>`,
     `<dt>Platforms</dt><dd>${r.platforms.map((p) => `<code>${esc(p)}</code>`).join(' ')}</dd>`,
     `<dt>Check</dt><dd><code>${esc(check(r))}</code></dd>`,
-  ]
+  ].filter(Boolean)
   rows.push(...otherWays(r))
   if (r.project.license) rows.push(`<dt>License</dt><dd><code>${esc(r.project.license)}</code></dd>`)
   rows.push(`<dt>Published</dt><dd>${fmt(r.published_at)} by <code>${esc(r.publisher)}</code>${release(r) ? ` · <a href="${esc(release(r))}">release</a>` : ''} · <a href="${source(r)}">Read the script</a></dd>`)
@@ -129,7 +143,7 @@ function card(ctx, r, { popular = false, themeLine = true } = {}) {
     ${whatsNewLine(r)}
     ${r.notice ? `<p class="heads-up"><b>Heads-up.</b> ${esc(r.notice)}</p>` : ''}
     ${facts(r)}
-    ${command(curl(r.name))}
+    ${command(curl(r))}
     <p class="then">then <code>${esc(check(r))}</code></p>
     <nav class="links">${nav(r)}</nav>
     ${also(r)}
@@ -150,7 +164,7 @@ function hero(ctx, live) {
   const counter = live.length ? `${live.length} tool${live.length > 1 ? 's' : ''} · ${bins.size} binaries · ${esc(oses.join(' & '))} · free and open source` : 'No tool is published yet · free and open source'
   const shelfHtml = tabs.length ? `<div class="tabs" role="tablist">${tabs.map((t, i) => `<button role="tab" aria-selected="${i === 0}" data-tab="${i}">${esc(t.project.emoji ?? '')} ${esc(title(t))}</button>`).join('')}</div>` +
     tabs.map((r, i) => `<div class="terminal" data-panel="${i}"${i ? ' hidden' : ''}><div class="tbar">● ● ●&nbsp;&nbsp; install.octolab.org/${esc(r.name)}</div>
-      <div class="tbody"><div class="c"># ${esc(r.project.about ?? title(r))}</div>${command(curl(r.name))}
+      <div class="tbody"><div class="c"># ${esc(r.project.about ?? title(r))}</div>${command(curl(r))}
         <div class="c"># ${esc(r.repository)} → ${esc(r.binaries.join(', '))} · ${esc(osOf(r).join(' & '))} · ${esc(archOf(r).join(' and '))} · ${esc(r.checksum)} checked</div>
         <div><span class="ok">✓</span> installed ${esc(r.binaries.join(', '))} into ~/.local/bin</div>
         <div><span class="ok">$</span> ${esc(check(r))}</div></div>
@@ -160,7 +174,7 @@ function hero(ctx, live) {
       <p class="eyebrow">THE INSTALL SCRIPTS OF OCTOLAB</p>
       <h1>OctoLab tools, <em>one line from your&nbsp;PATH.</em></h1>
       <p class="lead">One shell script per tool, published with every release. It checks the archive against the release’s checksums and puts the binaries where you say${older(live) ? ', older releases too' : ''}.</p>
-      <div class="actions">${live[0] ? command(curl(live[0].name)) : ''}<a href="#tools">Browse the catalog ↓</a></div>
+      <div class="actions">${live[0] ? command(curl(live[0])) : ''}<a href="#tools">Browse the catalog ↓</a></div>
       <p class="note" id="counter">${counter}</p>
     </div>
     <div id="shelf">${shelfHtml}</div>
@@ -212,7 +226,7 @@ function earlier(ctx, records) {
       ${whatsNewLine(r)}
       ${r.notice ? `<p class="heads-up"><b>Heads-up.</b> ${esc(r.notice)}</p>` : ''}
       ${facts(r)}<nav class="links">${nav(r)}</nav>${also(r)}${details(ctx, r)}</div>
-      ${command(curl(r.name), 'small')}</div>`
+      ${command(curl(r), 'small')}</div>`
   }
   return `<section id="earlier" class="section"><details class="earlier"><summary>Earlier: forks and projects no longer developed · ${er.length}</summary>` +
     groups.map(([k, name]) => { const items = er.filter((r) => shelf(r) === k).sort((a, b) => a.name.localeCompare(b.name)); return items.length ? `<p class="sub">${name.toUpperCase()}</p>${items.map(row).join('')}` : '' }).join('') +
@@ -299,10 +313,10 @@ export function page(ctx) {
 `
 }
 
-// The command that installs one version by the installer of its layout: the
-// current installer at /<name>, an earlier one at its own path under
-// history/.
-export const versionCommand = (v) => `curl -sSf ${ORIGIN}${v.installer.served} | sh -s -- -b ~/.local/bin ${v.tag}`
+// The command that installs one version by the installer of its layout, from
+// the file of the version: the current installer at /<name>, an earlier one
+// at its own path under history/.
+export const versionCommand = (v) => way(v.install, 'curl')
 
 // The page of a project, /catalog/<name>/: the card of the main page, the
 // other ways from the links of the record, and the block of versions from
@@ -351,7 +365,8 @@ export function projectPage(ctx, r, versions) {
     ${whatsNewLine(r)}
     ${r.notice ? `<p class="heads-up"><b>Heads-up.</b> ${esc(r.notice)}</p>` : ''}
     ${facts(r)}
-    ${command(curl(r.name))}
+    ${command(curl(r))}
+    ${way(r.link.install, 'wget') ? command(way(r.link.install, 'wget'), 'small') : ''}
     <p class="then">then <code>${esc(check(r))}</code></p>
     <nav class="links">${nav(r, null)}</nav>
     ${also(r)}
@@ -362,7 +377,7 @@ export function projectPage(ctx, r, versions) {
     <h2>Every version this catalog has checked.</h2>
     <p class="lead">Each command installs that version by the installer of its archives. Newer releases than the current one install with the current installer too; the catalog has not checked them.</p>
     ${versions.length ? `<div class="versions-wrap"><table class="versions"><thead><tr><th scope="col">Version</th><th scope="col">Here since</th><th scope="col">What is new</th><th scope="col">Install this version</th></tr></thead><tbody>${rows}</tbody></table></div>`
-      : `<div class="empty">No version is recorded yet.<br><small>The current installer: ${command(curl(r.name, r.tag), 'small')}</small></div>`}
+      : `<div class="empty">No version is recorded yet.<br><small>The current installer: ${command(curl(r), 'small')}</small></div>`}
   </section>
 </main>
 </body>

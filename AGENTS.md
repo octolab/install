@@ -22,12 +22,12 @@ Nothing on them about a tool is written here, and no other catalog is read.
 
 | Path | Written by | Notes |
 | --- | --- | --- |
-| `catalog/<name>/` | install-action, in a project's release (`publish`) | Exactly `index.json`, the record, `install.sh`, the installer, and `icon.svg` when the record names it. The action owns their format and its check (its [reference](https://install-action.octolab.org/reference/), The record and The check). Never edited here, but to end a publisher. Absent today: no project publishes by the new contract yet |
-| `history/<name>/` | install-action, in the same commit as the record | One file per version, `<tag>.json` (`#Version` of the action's schema): the tag, its commit, the day it came here, the slogan, the release and its note, the platforms, the layout and `installer`, the installer of that layout. `install.<layout>.sh`: the installer of an earlier layout, kept when the layout changed. Never edited here, but to end a publisher |
+| `catalog/<name>/` | install-action, in a project's release (`publish`) | Exactly `index.json`, the record, `install.sh`, the installer, and `icon.svg` when the record names it. The action owns their format and its check (its [reference](https://install-action.octolab.org/reference/), The record and The check). Never edited here, but to end a publisher, or to rewrite it with the action's own `rewrite` when the hub moves to a version that changes its form |
+| `history/<name>/` | install-action, in the same commit as the record | One file per version, `<tag>.json` (`#Version` of the action's schema): the tag, its commit, the day it came here, the slogan, the release and its note, the platforms, the layout and `installer`, the installer of that layout, and `install`, the commands that install that version by it. `install.<layout>.sh`: the installer of an earlier layout, kept when the layout changed. Never edited here, but to end a publisher |
 | `dist/<name>` of a release | godownloader, install-action v0.1.0–v0.2.0 | Replaceable: served while the name has no record. Once `catalog/<name>/` exists it is a leftover: not served, reported by the build until it is deleted |
 | `dist/vendor/<tool>` | by hand | Installers of atlas, gh, gum and jq at a pinned version, for `tools install` of the OctoLab Taskfiles (`bin/lib/tools/tools.bash`, through `@install` of `bin/lib/tools/_.bash`; atlas for octomation/optflow). Each holds the file and the SHA-256 of every platform |
 | `dist/dotfiles`, `dist/lookup` and other files | by hand | The site's own: served as they are |
-| `hub/` | by hand | The build of the site: `read.mjs` reads the records with their field `neighbors`, the files of `history/` and `dist/`; `display.mjs` holds the rules of display; `render.mjs` writes the page and the page of each project; `build.mjs` writes the site; `dist.mjs` checks the scripts of `dist/`; `names.mjs` checks names before admission; `scenarios.mjs` builds the site on stubs (`hub/stubs/`) in its scenarios: this tree as it is, records with and without neighbours, an older form of a record, earlier versions, a small and an empty catalog |
+| `hub/` | by hand | The build of the site: `read.mjs` reads the records with their field `neighbors`, the files of `history/` and `dist/`; `display.mjs` holds the rules of display; `render.mjs` writes the page and the page of each project; `build.mjs` writes the site; `dist.mjs` checks the scripts of `dist/`; `names.mjs` checks names before admission; `scenarios.mjs` builds the site on stubs (`hub/stubs/`) in its scenarios: this tree as it is, records with and without neighbours, earlier versions, a small and an empty catalog |
 | `.github/workflows/`, `.github/scripts/` | by hand | `cd.scripts.yml` checks, builds and deploys; `site.mjs` checks Pages, smoke-tests the site, serves it locally and reports what is off |
 | `README.md` | by hand | How to install; the list of tools is the site's |
 
@@ -57,9 +57,15 @@ catalog not in this table is not shown; a field not in it is dropped.
 No key, no block: a missing link fails nothing. A link without a good https
 `url` is dropped whole, a bad fact alone, each with a warning of the build.
 The release on GitHub comes from `links.release` of the record, whatever the
-changelog says. The address of a card here, for the other catalogs, is
-`https://install.octolab.org/catalog/<name>/`; its command is
-`curl -sSf https://install.octolab.org/<name> | sh -s -- -b ~/.local/bin`.
+changelog says. The record is the card of every hub, `schema: 1`, and
+carries its own `link`: the address of its page here,
+`https://install.octolab.org/catalog/<name>/`, and the commands that install
+the current version, `curl -sSf https://install.octolab.org/<name> | sh -s --
+-b ~/.local/bin` and the same with `wget -qO-`, the link the other catalogs
+get. The page shows those commands and the `install` of each file of
+history as they are, and derives none: the pin of a card is the command of
+the file of its `since`, else of its tag, and no row without either; a
+card whose link is not of this site stops the build.
 
 ### What the catalog promises
 
@@ -91,9 +97,10 @@ changelog says. The address of a card here, for the other catalogs, is
      reaches the site, checks the admitted names against the site's own
      paths (`hub/names.mjs`) and the incoming records with the check of
      install-action:
-     `npx -y github:octomation/install-action#v0.3.2 check --root . --gate required`
+     `npx -y github:octomation/install-action#v0.3.3 check --root . --gate required --catalog-url https://install.octolab.org`
      (CI pins the commit of that tag; without `--gate` on a pull request). Only the directories of names,
-     each a whole pair, valid by the schema, agreeing with its installer, and
+     each a whole pair, valid by the schema, with the link of this site,
+     agreeing with its installer, and
      admitted by `PUB_INSTALL`. A refusal stops the build; the site keeps
      its last good deployment. A record whose name was revoked while its
      directory is still here is such a refusal, by design: this channel serves
@@ -176,7 +183,7 @@ when done by hand:
 3. Check the working copy with the value the variable has now:
 
    ```sh
-   PUB_INSTALL="$(gh variable get PUB_INSTALL --org octolab)" npx -y github:octomation/install-action#v0.3.2 check --root . --gate required
+   PUB_INSTALL="$(gh variable get PUB_INSTALL --org octolab)" npx -y github:octomation/install-action#v0.3.3 check --root . --gate required --catalog-url https://install.octolab.org
    ```
 
 4. Push. Until step 2 is on `main`, every build of the site stops at its
@@ -195,11 +202,18 @@ runs the action by `npx`, pinned by the commit of its tag; Dependabot does
 not move an `npx` pin, so this is by hand:
 
 1. If the version brings a new `schema` number of a record or of a file of
-   history, teach `hub/read.mjs` that number, with a test of its values; a
-   record of a number the hub does not read stops the build.
-2. Pin the commit of the new tag in the check of `cd.scripts.yml`, in one
-   commit with step 1.
-3. Deploy, and only then move the projects' workflows to that version.
+   history, or new fields the page shows, teach `hub/read.mjs` them, with a
+   test of their values; a record of a number the hub does not read stops
+   the build.
+2. If the version changes the form of the records already here, rewrite
+   them with its own command, which touches no installer:
+   `npx -y github:octomation/install-action#vX.Y.Z rewrite --root . --catalog-url https://install.octolab.org`,
+   then its check. v0.3.3 is such a version: the card of v0.3.1 to v0.3.2,
+   `schema: 2`, becomes `schema: 1` with its `link`, and each file of
+   history gets `install`.
+3. Pin the commit of the new tag in the check of `cd.scripts.yml`, in one
+   commit with steps 1 and 2.
+4. Deploy, and only then move the projects' workflows to that version.
 
 ## Kinds of scripts of dist/
 
@@ -230,7 +244,9 @@ answer but 200, so a redirect of install.octolab.org reaches nobody. A
 download from a GitHub release inside a script uses
 `curl --proto '=https' -sSfL`: GitHub redirects it to its storage, and without
 `-L` curl saves the empty body of the redirect and exits 0. The build refuses
-a vendored script without both.
+a vendored script without both. `wget -qO-`, the other way of each card,
+follows a redirect by default where `curl -sSf` without `-L` does not, so
+only an address that answers 200 itself gives both ways the same script.
 
 ## Vendored tools
 
@@ -284,7 +300,7 @@ node .github/scripts/site.mjs smoke http://localhost:4173/ --retries 0
 
 The build scenarios run on stubs, without the network:
 `node hub/scenarios.mjs all` writes each into `hub/out/<scenario>/`
-(`as-is`: this tree; `target`, `mixed`: the records and files of history of
+(`as-is`: this tree; `target`: the records and files of history of
 `hub/stubs/`; `no-neighbours`; `history`: earlier versions and a saved
 installer). With `--install-action <a checkout of octomation/install-action>`
 they also run `cue vet` of the records and of the files of history by its

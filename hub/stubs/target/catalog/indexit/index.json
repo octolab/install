@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "published",
   "repository_id": 1230552290,
   "repository": "octopot/indexit",
@@ -16,7 +16,7 @@
     "title": "indexit",
     "about": "It's all indexed.",
     "description": "Export conversations as JSONL, fetch individual messages by link, and save photos and files from chats or forum topics. Describe channels and their discussion groups, too. One Go CLI, using your Telegram account, with an offline skill for coding agents.",
-    "emoji": "🗃️",
+    "emoji": "\ud83d\uddc3\ufe0f",
     "url": "https://indexit.octolab.org/",
     "kind": "service",
     "theme": "knowledge",
@@ -43,6 +43,19 @@
   "script": "install.sh",
   "version_command": null,
   "notice": null,
+  "link": {
+    "url": "https://install.octolab.org/catalog/indexit/",
+    "install": [
+      {
+        "id": "curl",
+        "command": "curl -sSf https://install.octolab.org/indexit | sh -s -- -b ~/.local/bin"
+      },
+      {
+        "id": "wget",
+        "command": "wget -qO- https://install.octolab.org/indexit | sh -s -- -b ~/.local/bin"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/indexit/",

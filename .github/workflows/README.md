@@ -23,7 +23,7 @@ repository's setting. Every workflow declares its permissions, and the
 repository's default token is read-only. Dependabot checks the
 `github-actions` ecosystem of the workflows and of `.github/actions/notify`,
 weekly; it moves a SHA and its comment together. The check of
-`cd.scripts.yml` runs install-action by `npx …#<sha> # v0.3.2`, pinned the
+`cd.scripts.yml` runs install-action by `npx …#<sha> # vX.Y.Z`, pinned the
 same way; `workflows.test.mjs` holds an `npx` pin and a `uses:` of the same
 action to one commit. Dependabot does not move an `npx` pin (AGENTS.md, Move
 to another version of install-action).
@@ -67,8 +67,8 @@ flowchart LR
   over `vendor/`, `dotfiles` or `index.json` fails at once. A record under
   such a name stops the build too.
 - **The check of the records** is install-action's ([its reference, The check](https://install-action.octolab.org/reference/#the-check)):
-  `npx -y github:octomation/install-action#v0.3.2 check --root .` (CI pins
-  the commit of that tag), with
+  `npx -y github:octomation/install-action#v0.3.3 check --root . --catalog-url https://install.octolab.org`
+  (CI pins the commit of that tag), with
   `--gate required` on main. A refusal stops the build and the previous
   deployment stays online. That includes a record whose name `PUB_INSTALL` no
   longer admits: revoked the name, delete `catalog/<name>/` and

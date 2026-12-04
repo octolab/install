@@ -85,20 +85,21 @@ jobs:
           if [ -n "${PUB_INSTALL}" ] || [ -n "${GATE}" ]; then node hub/names.mjs --root .
           else echo 'names: no PUB_INSTALL here, the admitted names are not checked'; fi
       # the incoming records by the check of install-action: only the
-      # directories of names, each a whole pair, valid by the schema, agreeing
-      # with its installer, and admitted by PUB_INSTALL. Where the site is
-      # deployed the admission is required; a pull request from a fork gets
-      # no vars, and the check says it left the admission out. A refusal
-      # stops the build: the site keeps its last good deployment
+      # directories of names, each a whole pair, valid by the schema, with
+      # the link of this site, agreeing with its installer, and admitted by
+      # PUB_INSTALL. Where the site is deployed the admission is required; a
+      # pull request from a fork gets no vars, and the check says it left the
+      # admission out. A refusal stops the build: the site keeps its last good
+      # deployment
       - name: Check the records
         env:
           PUB_INSTALL: ${{ vars.PUB_INSTALL }}
           GATE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'required' || '' }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -- --root .
+          set -- --root . --catalog-url https://install.octolab.org
           if [ -n "${GATE}" ]; then set -- "$@" --gate "${GATE}"; fi
-          npx -y github:octomation/install-action#60257c148fa86fb0be2ad2834b2d7a6ec925cef3 check "$@" # v0.3.2
+          npx -y github:octomation/install-action#578715138faee1ede06e6f937b0ee83a97e523cb check "$@" # v0.3.3
 
   build:
     name: Building

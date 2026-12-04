@@ -3,13 +3,12 @@
 //
 //   node hub/scenarios.mjs <scenario|all> [--install-action DIR] [--records DIR] [--out DIR]
 //
-//   as-is            this worktree as it is: the initial state of the hub, no
-//                    record of the new contract (catalog/ absent), dist/ only
+//   as-is            this worktree as it is: the records of catalog/ and
+//                    history/ over dist/, its checks of the records too
 //   target           the stubs of hub/stubs/target/ (catalog/ and history/)
-//                    over dist/: four records of schema 2 with the field
-//                    neighbors, one file of version each
-//   mixed            target with reminders in the form of install-action
-//                    v0.3.0 (schema 1, hub/stubs/mixed/): no neighbour
+//                    over dist/: four cards of schema 1 with their link
+//                    and the field neighbors, one file of version each
+//                    with its commands
 //   no-neighbours    target with the field neighbors taken out of every
 //                    record: no block of a neighbour, nothing fails
 //   history          target with two earlier versions of maintainer, one of
@@ -29,13 +28,12 @@
 // --install-action DIR, a checkout of octomation/install-action at the
 // version this site pins, adds cue vet of the records and of the files of
 // history by its schema/ and its check of the records (bin/install-action.mjs
-// check --gate required), with the names of the stubs admitted by
-// stubs/PUB_INSTALL.json.
+// check --gate required --catalog-url https://install.octolab.org), with the
+// names of the stubs admitted by stubs/PUB_INSTALL.json.
 // Without it those are skipped, and every scenario runs on any machine.
 // --records DIR builds on other records than the stubs of this worktree:
 // DIR/target/catalog/ and DIR/target/history/ for target and the scenarios
-// on it, DIR/mixed/catalog/ as it is for mixed. as-is, empty and display do
-// not change.
+// on it. as-is, empty and display do not change.
 // Every scenario builds into <out>/<scenario>/ and checks what it promises;
 // the exit code is not 0 when a check fails.
 
@@ -46,7 +44,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { build } from './build.mjs'
-import { readHistory, readRecords } from './read.mjs'
+import { ORIGIN, readHistory, readRecords } from './read.mjs'
 import { page } from './render.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -71,17 +69,6 @@ const between = (html, id) => { const i = html.indexOf(`id="${id}"`); if (i < 0)
 function roots(name) {
   if (name === 'as-is') return repo
   if (name === 'empty') return mkdtempSync(join(tmp, 'empty-'))
-  if (name === 'mixed') {
-    const dir = mkdtempSync(join(tmp, 'mixed-'))
-    cpSync(join(repo, 'dist'), join(dir, 'dist'), { recursive: true })
-    if (values.records) cpSync(join(values.records, 'mixed/catalog'), join(dir, 'catalog'), { recursive: true })
-    else {
-      cpSync(CATALOG, join(dir, 'catalog'), { recursive: true })
-      cpSync(join(here, 'stubs/mixed/catalog'), join(dir, 'catalog'), { recursive: true })
-    }
-    if (existsSync(HISTORY)) cpSync(HISTORY, join(dir, 'history'), { recursive: true })
-    return dir
-  }
   const dir = mkdtempSync(join(tmp, 'target-'))
   cpSync(CATALOG, join(dir, 'catalog'), { recursive: true })
   if (existsSync(HISTORY)) cpSync(HISTORY, join(dir, 'history'), { recursive: true })
@@ -101,14 +88,19 @@ function contractChecks(root) {
   ok(vet('#Version', vers), `cue vet #Version: ${vers.length} file(s) of version`)
   const gate = readFileSync(join(STUBS, 'PUB_INSTALL.json'), 'utf8')
   try {
-    const outp = execFileSync('node', [join(C, 'bin/install-action.mjs'), 'check', '--root', root, '--gate', 'required'], { cwd: root, env: { ...process.env, PUB_INSTALL: gate }, stdio: 'pipe' }).toString().trim()
+    const outp = execFileSync('node', [join(C, 'bin/install-action.mjs'), 'check', '--root', root, '--gate', 'required', '--catalog-url', SITE], { cwd: root, env: { ...process.env, PUB_INSTALL: gate }, stdio: 'pipe' }).toString().trim()
     console.log(`  check of the records: ${outp.split('\n').join(' | ')}`)
-    ok(true, 'install-action check --gate required: code 0')
+    ok(true, 'install-action check --gate required --catalog-url: code 0')
   } catch (e) {
     console.log(`  check of the records: ${String(e.stdout) + String(e.stderr)}`.trim())
-    ok(false, 'install-action check --gate required: code 0')
+    ok(false, 'install-action check --gate required --catalog-url: code 0')
   }
 }
+
+const SITE = ORIGIN.slice(0, -1)
+// The commands of a version as install-action writes them: its installer at
+// its address here, with the tag
+const installOf = (served, tag) => [['curl', 'curl -sSf'], ['wget', 'wget -qO-']].map(([id, get]) => ({ id, command: `${get} ${ORIGIN}${served} | sh -s -- -b ~/.local/bin ${tag}` }))
 
 const OLD_LAYOUT = '3857468dcaaf12589152e6620fa14a2e4a613ddfb742ff36c27891c646818425'
 
@@ -130,7 +122,8 @@ function run(name, root, { sub = name, now = NOW } = {}) {
   for (const r of records) ok(readFileSync(join(out, r.name)).equals(readFileSync(join(root, 'catalog', r.name, 'install.sh'))), `/${r.name} is catalog/${r.name}/install.sh byte for byte`)
   for (const r of records) {
     const vs = history.get(r.name)
-    ok(vs.every((v) => pages[r.name].includes(`id="v-${v.tag}"`) && pages[r.name].includes(`${v.installer.served} | sh -s -- -b ~/.local/bin ${v.tag}`)), `/catalog/${r.name}/: ${vs.length} version(s), each with the command of its installer`)
+    ok(vs.every((v) => pages[r.name].includes(`id="v-${v.tag}"`) && pages[r.name].includes(`${v.installer.served} | sh -s -- -b ~/.local/bin ${v.tag}`) && pages[r.name].includes(v.install[0].command)), `/catalog/${r.name}/: ${vs.length} version(s), each with the command of its installer, from its file`)
+    ok(r.link.install.every((c) => pages[r.name].includes(c.command)) && html.includes(r.link.install[0].command), `/catalog/${r.name}/: the commands of the card's link, curl on the main page too`)
     for (const v of vs) if (v.installer.served !== r.name) ok(readFileSync(join(out, v.installer.served)).equals(readFileSync(join(root, v.installer.file))), `/${v.installer.served} is the saved installer byte for byte`)
     // the command of each version is one its installer takes: the tag is not
     // before the SINCE of that installer, nor after the record for an
@@ -144,9 +137,12 @@ function run(name, root, { sub = name, now = NOW } = {}) {
 
 const SCENARIOS = {
   'as-is': () => {
-    const { html } = run('as-is', roots('as-is'))
-    ok(html.includes('No tool is published yet'), 'the empty state of the tools')
-    ok(html.includes('id="older"') && html.includes('<code>maintainer</code>'), 'the older addresses of dist/ are named')
+    const { html, root } = run('as-is', roots('as-is'))
+    const names = readRecords(root).map((r) => r.name)
+    ok((html.match(/<article class="card/g) ?? []).length === names.length && names.length > 0, `a card for each record of catalog/: ${names.join(', ')}`)
+    const older = html.slice(html.indexOf('id="older"'), html.indexOf('</div>', html.indexOf('id="older"')))
+    ok(older.includes('<code>tool</code>') && names.every((n) => !older.includes(`<code>${n}</code>`)), 'the older addresses of dist/ are named, none a record took')
+    contractChecks(root)
   },
   target: () => {
     const { html, pages, root } = run('target', roots('target'))
@@ -157,17 +153,6 @@ const SCENARIOS = {
     ok(!/data-neighbour="skills"/.test(between(html, 'tool-pulse')), 'pulse: no link skills, no block')
     ok(!/Release notes/.test(html), 'no link changelog in the stubs: no release note')
     ok(Object.values(pages).every((p) => /id="versions"/.test(p)), 'every project has its page with the block of versions')
-    contractChecks(root)
-  },
-  mixed: () => {
-    const root = roots('mixed')
-    const { html } = run('mixed', root)
-    ok(JSON.parse(readFileSync(join(root, 'catalog/reminders/index.json'), 'utf8')).schema === 1, 'reminders is of schema 1')
-    const card = between(html, 'tool-reminders')
-    ok(/id="tool-reminders"/.test(html), 'the record of schema 1 has its card')
-    ok(!/class="desc"/.test(card) && !/<span class="badge[^"]*">(?!0\.x)/.test(card) && !/<dt>License/.test(card) && !/<img class="icon/.test(card), 'reminders of schema 1: no description, kind or family badge, license or icon (0.x comes from tag)')
-    ok(!/data-neighbour=/.test(card) && !/class="new"/.test(card), 'reminders of schema 1: no neighbour, no what is new')
-    ok(/More tools/.test(html) || !/data-section=/.test(html), 'reminders of schema 1 has no theme: More tools, or no sections')
     contractChecks(root)
   },
   'no-neighbours': () => {
@@ -197,7 +182,7 @@ const SCENARIOS = {
     writeFileSync(join(root, 'catalog/maintainer/index.json'), JSON.stringify({ ...rec, since: 'v0.6.1' }, null, 2))
     const two = (text) => text.replace(/^  (darwin\/amd64|linux\/arm64)\)\n(?:    .*\n)*?    ;;\n/gm, '')
     writeFileSync(join(root, installer), two(since(current, 'v0.5.0')))
-    const v = (tag, over) => writeFileSync(join(root, 'history/maintainer', `${tag}.json`), JSON.stringify({ ...cur, tag, sha: 'f'.repeat(40), slogan: null, links: { release: `https://github.com/octomation/maintainer/releases/tag/${tag}` }, ...over }, null, 2))
+    const v = (tag, over) => writeFileSync(join(root, 'history/maintainer', `${tag}.json`), JSON.stringify({ ...cur, tag, sha: 'f'.repeat(40), slogan: null, links: { release: `https://github.com/octomation/maintainer/releases/tag/${tag}` }, install: installOf(over.installer ?? 'maintainer', tag), ...over }, null, 2))
     // made up for the scenario: indexit published without a slogan of its
     // own and with a link changelog; rule 5 takes the slogan of the link, rule
     // 6 the note from the link and the release from the record
@@ -246,7 +231,7 @@ function displayRecords() {
     const core = JSON.parse(readFileSync(join(STUBS, 'core', `${block}.json`), 'utf8'))
     const { thumb, project, ...rest } = core
     mkdirSync(join(dir, 'catalog', name), { recursive: true })
-    writeFileSync(join(dir, 'catalog', name, 'index.json'), JSON.stringify({ ...base, ...rest, icon: null, project: { name, ...project }, since: core.tag }, null, 2))
+    writeFileSync(join(dir, 'catalog', name, 'index.json'), JSON.stringify({ ...base, ...rest, icon: null, project: { name, ...project }, since: core.tag, link: JSON.parse(JSON.stringify(base.link).replaceAll('/indexit', `/${name}`)) }, null, 2))
   }
   return { dir, records: readRecords(dir) }
 }

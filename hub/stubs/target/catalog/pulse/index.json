@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "published",
   "repository_id": 653571204,
   "repository": "octomation/pulse",
@@ -16,7 +16,7 @@
     "title": "pulse",
     "about": "The one point of view to all external activities.",
     "description": "pulse folds the daily, weekly and monthly GitHub trends of trendshift.io and github.com/trending into one page on your computer that shows only the repositories you have not seen yet. Read a repository without leaving the page, keep what matters with a comment, and export your bookmarks with pulsectl.",
-    "emoji": "📰",
+    "emoji": "\ud83d\udcf0",
     "url": "https://pulse.octolab.org/",
     "kind": "service",
     "theme": "dev-workflow",
@@ -44,6 +44,19 @@
   "script": "install.sh",
   "version_command": null,
   "notice": null,
+  "link": {
+    "url": "https://install.octolab.org/catalog/pulse/",
+    "install": [
+      {
+        "id": "curl",
+        "command": "curl -sSf https://install.octolab.org/pulse | sh -s -- -b ~/.local/bin"
+      },
+      {
+        "id": "wget",
+        "command": "wget -qO- https://install.octolab.org/pulse | sh -s -- -b ~/.local/bin"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/pulse/",

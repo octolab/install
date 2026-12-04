@@ -6,7 +6,8 @@ on:
     paths:
       - '.github/actions/check/maintainer.bash'
       - '.github/workflows/ci.maintainer.yml'
-      - 'dist/maintainer'
+      - 'catalog/maintainer/**'
+      - 'history/maintainer/**'
 
   schedule:
     - cron: '0 7 * * 1' # at 07:00 on Monday, UTC

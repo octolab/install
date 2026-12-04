@@ -186,9 +186,11 @@ test('a served script of dist/ that does not check what it downloads stops the b
   const gum = readFileSync(join(root, 'dist/vendor/gum'), 'utf8')
   assert.match(scriptErrors(gum.replace("--proto '=https' ", ''), 'vendor/gum').join(), /--proto '=https' -sSfL/)
   assert.match(scriptErrors(gum.replace(/sum=[0-9a-f]{64}/, 'sum=abc'), 'vendor/gum').join(), /SHA-256 of 64 hex digits/)
-  const action = readFileSync(join(root, 'dist/reminders'), 'utf8')
+  // two release scripts that dist/ served before the records took their
+  // addresses: one of install-action v0.1.0–v0.2.0, one of godownloader
+  const action = readFileSync(join(import.meta.dirname, 'stubs/scripts/reminders'), 'utf8')
   assert.match(scriptErrors(action.replace(/^\s*verify "\$\{tmpdir\}\/\$\{FILE\}".*$/m, ''), 'reminders').join(), /not checked against its checksums/)
-  const gd = readFileSync(join(root, 'dist/maintainer'), 'utf8')
+  const gd = readFileSync(join(import.meta.dirname, 'stubs/scripts/maintainer'), 'utf8')
   assert.match(scriptErrors(gd.replaceAll('hash_sha256_verify "${tmpdir}/${TARBALL}"', 'true'), 'maintainer').join(), /not checked against its checksums/)
   assert.match(scriptErrors(gd.replace(/^\s*[a-z0-9]+\/[a-z0-9]+\)\s*BINARIES=.*$/gm, ''), 'maintainer').join(), /no platforms/)
   assert.match(scriptErrors(action.replace(/^(\s*)[a-z0-9]+\/[a-z0-9]+\)\s*$/gm, '$1'), 'reminders').join(), /no platforms/)

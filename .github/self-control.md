@@ -18,9 +18,6 @@ publication of each project by install-action v0.3.1.
   The other catalogs link to these pages from the records of these projects.
   If a page is missing, look at the run of `cd.scripts` that the publication
   started.
-- [ ] **The leftovers of `dist/` go.** Once `catalog/maintainer/` and
-  `catalog/reminders/` exist, delete `dist/maintainer` and `dist/reminders`
-  in a commit of their own: the build warns about each until then.
 
 ### GitHub
 
@@ -35,9 +32,11 @@ publication of each project by install-action v0.3.1.
 
 ## Later
 
-- [ ] **The `since` of maintainer.** Its publication sets `since: v0.6.2`;
-  the installer of its record refuses a pinned tag older than that, which
-  `dist/maintainer` installed. Find the oldest release of the same layout
-  and set it as `since` in maintainer's publication.
+- [ ] **The `since` of maintainer.** Its record holds `since: v0.1.0`, the
+  oldest release of the same layout, so its installer takes every tag that
+  `dist/maintainer` installed. The next publication of maintainer writes the
+  record again: unless its workflow passes `since: v0.1.0` to install-action,
+  the boundary moves to that tag. Proven when the workflow of
+  octomation/maintainer passes it.
 - [ ] **#61: removing `dist/vendor/`.** Find its callers first: `tools
   install` of the OctoLab Taskfiles and octomation/optflow.

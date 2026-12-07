@@ -2,28 +2,32 @@
 // Guardrails of install.octolab.org, shared by cd.scripts.yml and local runs.
 // Zero dependencies: Node, git, and gh where GitHub is asked.
 //
+//   site.mjs showcase                    (the site of hugs.json is the one settings.json expects)
+//   site.mjs inventory --manifest <file> (the build serves the installers and dist/ of the repository, byte for
+//                                         byte, and a page for every card)
 //   site.mjs pages <base-url>            (CI: the Pages URL matches settings.json pages)
 //   site.mjs settings                    (Pages on GitHub: source, domain and HTTPS as settings.json declares)
-//   site.mjs smoke <site-url> [--retries <n>]
-//                                        (the site serves the page, its assets, the page of every project,
-//                                         every installer of catalog/ and of history/ and every served file of
-//                                         dist/, byte for byte)
+//   site.mjs smoke <site-url> --manifest <file> [--retries <n>]
+//                                        (the site serves every file of the manifest of the build, byte for
+//                                         byte: the pages, the installer of every card, every saved installer
+//                                         of history/ and every served file of dist/)
 //   site.mjs serve [<dir>] [--port <n>]  (local: serves the built site as Pages does, _site by default)
-//   site.mjs doctor                      (on demand: settings, workflows and the live site, with remediation)
+//   site.mjs doctor [--manifest <file>]  (on demand: settings, workflows and the live site, with remediation;
+//                                         its files compared only with a manifest)
 //
-// The pages and smoke modes follow .github/scripts/site.mjs of
-// octolab/homebrew-tap, so the catalogs of OctoLab fail the same way.
+// What the site serves is what the build of Hugs wrote: its manifest (hugs.mjs
+// build --manifest) maps every address on the site to the SHA-256 of the file.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { readDist, readHistory, readRecords } from '../../hub/read.mjs'
-import { ORIGIN, projectPath } from '../../hub/render.mjs'
+import { cardNames, readDist } from './dist.mjs'
 
 const SETTINGS = '.github/settings.json'
+const SHOWCASE = 'hugs.json'
 const WORKFLOW = 'cd.scripts.yml'
 
 function tryGit(...args) {
@@ -74,6 +78,33 @@ export function pagesCheck(baseUrl, pages = settings().pages, slug = repoSlug())
     'update pages.cname there or Settings → Pages → Custom domain so they agree']
 }
 
+// The site of hugs.json, which the build writes into every command of the
+// pages, against the one settings.json expects.
+export function showcaseCheck(config, pages = settings().pages, slug = repoSlug()) {
+  const expected = expectedSite(pages, slug)
+  if (!expected) return ['cannot resolve the repository; set GITHUB_REPOSITORY or the origin remote']
+  if (typeof config?.site !== 'string') return [`${SHOWCASE} names no site`]
+  if (`${config.site}/` === expected) return []
+  return [`${SHOWCASE} builds the site for ${config.site}/, ${SETTINGS} expects ${expected}; align them`]
+}
+
+export const readShowcase = (dir = root()) => JSON.parse(readFileSync(join(dir, SHOWCASE), 'utf8'))
+
+// The manifest of a build: address on the site → SHA-256, every address under
+// the site of hugs.json. Returns the paths relative to the site.
+export function readManifest(file, site) {
+  const manifest = JSON.parse(readFileSync(file, 'utf8'))
+  if (manifest === null || typeof manifest !== 'object' || Array.isArray(manifest)) throw new Error(`${file}: not a manifest of a build`)
+  const entries = []
+  for (const [url, sum] of Object.entries(manifest)) {
+    if (!url.startsWith(`${site}/`)) throw new Error(`${file}: ${url} is outside ${site}/; the manifest is not of a build of this showcase`)
+    if (!/^[0-9a-f]{64}$/.test(sum)) throw new Error(`${file}: ${url} has no SHA-256`)
+    entries.push([url.slice(site.length + 1), sum])
+  }
+  if (!entries.length) throw new Error(`${file}: an empty manifest`)
+  return entries
+}
+
 // The Pages configuration on GitHub against settings.json: the source, the
 // custom domain and Enforce HTTPS. `actual` is the answer of GET /repos/{slug}/pages.
 export function settingsCheck(actual, want, slug) {
@@ -105,72 +136,63 @@ async function probe(url, init = {}) {
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
-// What the deployed page must show: a card per record (id="tool-<name>"),
-// with the command that fetches its installer from this site's own address.
-export function catalogErrors(html, names) {
+// Every file of the manifest at its address on `site`, byte for byte: the
+// pages, the installer of every card at /<name>, every saved installer of
+// history/ and every served file of dist/. `files` is [path, SHA-256] from
+// readManifest. A file that differs or is missing is a deployment older than
+// the build.
+export async function manifestErrors(site, files, get = probe) {
   const errors = []
-  for (const name of names) {
-    const start = html.indexOf(`id="tool-${name}"`)
-    if (start < 0) {
-      errors.push(`${name} has no card on the page`)
-      continue
-    }
-    const card = html.slice(start, html.indexOf('</article>', start)).replace(/<[^>]+>/g, '')
-    if (!card.includes(`${ORIGIN}${name} |`)) errors.push(`the card of ${name} does not fetch it from ${ORIGIN}${name}`)
-  }
-  return errors
-}
-
-// The page of each project: an HTML page with the block of
-// versions, a row for each file of history the repository holds, and the
-// card of the record's own tag. A record without the file of its tag (a
-// publisher on an older pin) is a warning of the build, not a stale
-// deployment: its page has no row of that tag. An older deployment lacks the
-// page, a row, or shows another tag.
-export function projectErrors(answers, records, versions = new Map()) {
-  const errors = []
-  for (const r of records) {
-    const a = answers[r.name]
-    if (!a || a.status !== 200) { errors.push(`${projectPath(r.name)}: ${a?.error || `HTTP ${a?.status}`}, want the page of ${r.name}`); continue }
-    const stale = `the deployment is older than the repository, rebuild it`
-    if (!a.text.includes('id="versions"')) { errors.push(`${projectPath(r.name)}: no block of versions; ${stale}`); continue }
-    if (!a.text.includes(`installer of `) || !new RegExp(`installer of (?:<a [^>]*>)?${r.tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:</a>)?,`).test(a.text)) errors.push(`${projectPath(r.name)}: the card does not name ${r.tag}; ${stale}`)
-    const missing = (versions.get(r.name) ?? []).filter((v) => !a.text.includes(`id="v-${v.tag}"`)).map((v) => v.tag)
-    if (missing.length) errors.push(`${projectPath(r.name)}: no version ${missing.join(', ')} in its block of versions; ${stale}`)
-  }
-  return errors
-}
-
-// Every file of dist/ at its address, byte for byte. `files` maps the name to
-// the local bytes.
-export async function scriptErrors(site, files, get = probe) {
-  const errors = []
-  for (const [name, bytes] of files) {
-    const url = `${slash(site)}${name}`
+  for (const [path, sum] of files) {
+    const url = `${slash(site)}${path}`
     const r = await get(url)
-    if (r.status !== 200) errors.push(`${url}: ${r.error || `HTTP ${r.status}`}, want the script`)
-    else if (sha256(r.body) !== sha256(bytes)) errors.push(`${url}: differs from the repository; the deployment is older than the repository, rebuild it`)
+    if (r.status !== 200) errors.push(`${url}: ${r.error || `HTTP ${r.status}`}, want the file of the build`)
+    else if (sha256(r.body) !== sum) errors.push(`${url}: differs from the build; the deployment is older than the repository, rebuild it`)
   }
   return errors
 }
 
-// What the site serves from the repository: the installer of each record at
-// /<name>, the installer of each earlier layout at its path under history/,
-// each served file of dist/ at its path.
-export function localFiles(dir) {
-  const records = readRecords(dir)
-  const dist = readDist(dir, records)
-  const versions = readHistory(dir, records)
-  const saved = [...new Set([...versions.values()].flat().map((v) => v.installer).filter((i) => i.file.startsWith('history/')).map((i) => i.file))]
-  return {
-    records,
-    versions,
-    names: records.map((r) => r.name),
-    files: [...records.map((r) => [r.name, readFileSync(r.script)]), ...saved.map((p) => [p, readFileSync(join(dir, p))]), ...dist.served.map((p) => [p, readFileSync(join(dist.dir, p))])],
+// The files of the showcase that the build must serve as they are, by their
+// path on the site: the installer of every card at /<name>, every saved
+// installer a version names at its path under history/, every served file of
+// dist/ at its path; and the page of every card.
+export function showcaseFiles(dir) {
+  const names = cardNames(dir)
+  const files = names.map((name) => [name, `catalog/${name}/install.sh`])
+  const saved = new Set()
+  for (const name of names) {
+    const history = join(dir, 'history', name)
+    if (!existsSync(history)) continue
+    for (const f of readdirSync(history).filter((f) => f.endsWith('.json')).sort()) {
+      const { installer } = JSON.parse(readFileSync(join(history, f), 'utf8'))
+      if (typeof installer === 'string' && installer.startsWith('history/')) saved.add(installer)
+    }
   }
+  files.push(...[...saved].map((p) => [p, p]))
+  files.push(...readDist(dir, names).served.map((p) => [p, `dist/${p}`]))
+  return { pages: names.map((name) => `catalog/${name}/index.html`), files }
 }
 
-async function smokeOnce(site, { records, versions, names, files, pages, slug }) {
+// The manifest against the showcase: every file the build must serve is in
+// it with the SHA-256 of the file in the repository, and every card has its
+// page. The build does not vouch for itself.
+export function inventoryErrors(files, dir) {
+  const errors = []
+  const built = new Map(files)
+  const { pages, files: expected } = showcaseFiles(dir)
+  for (const page of pages) if (!built.has(page)) errors.push(`${page}: not in the build`)
+  for (const [path, file] of expected) {
+    if (!built.has(path)) errors.push(`${path}: not in the build, want ${file}`)
+    else if (built.get(path) !== sha256(readFileSync(join(dir, file)))) errors.push(`${path}: differs from ${file}`)
+  }
+  return errors
+}
+
+// GitHub Pages leaves out of its artifact the files whose name starts with a
+// dot (actions/upload-pages-artifact): they are built and never served.
+const servable = (files) => files.filter(([path]) => !path.split('/').some((segment) => segment.startsWith('.')))
+
+async function smokeOnce(site, { files, names, pages, slug }) {
   const errors = []
   const expect = (cond, msg) => { if (!cond) errors.push(msg) }
   const show = (r) => r.error || `HTTP ${r.status}`
@@ -179,21 +201,10 @@ async function smokeOnce(site, { records, versions, names, files, pages, slug })
   expect(home.status === 200 && home.type.includes('text/html'), `${site}: ${show(home)}, want an HTML page`)
   if (home.status !== 200) return errors
 
-  // the page's own files, relative to it
-  for (const asset of ['hub.css', 'hub.js', 'icon.svg']) {
-    const r = await probe(new URL(asset, site).href, { method: 'HEAD' })
-    expect(r.status === 200, `${site}${asset}: ${show(r)}`)
-  }
-
-  const answers = {}
-  for (const r of records) answers[r.name] = await probe(new URL(projectPath(r.name), site).href)
-  errors.push(...projectErrors(answers, records, versions).map((e) => `${site}${e}`))
-
-  errors.push(...catalogErrors(home.text, names).map((e) => `${site}: ${e}`))
-  errors.push(...await scriptErrors(site, files))
+  errors.push(...await manifestErrors(site, servable(files)))
 
   const missing = await probe(new URL('smoke-missing-page/', site).href)
-  expect(missing.status === 404 && missing.text.includes('hub.css'), `${site}smoke-missing-page/: ${show(missing)}, want the site's own 404`)
+  expect(missing.status === 404, `${site}smoke-missing-page/: ${show(missing)}, want 404`)
 
   // The checks below ask the public addresses: only for the public site.
   if (site !== expectedSite(pages, slug)) return errors
@@ -201,7 +212,7 @@ async function smokeOnce(site, { records, versions, names, files, pages, slug })
   // Enforce HTTPS: the plain address only redirects to the secure one, and a
   // script asked over http is not served over it.
   if (pages?.cname && pages.https_enforced) {
-    for (const path of ['', names[0] ?? files.find(([p]) => !p.includes('/'))?.[0]].filter((p) => p !== undefined)) {
+    for (const path of ['', names[0] ?? files.find(([p]) => !p.includes('/') && !p.startsWith('.'))?.[0]].filter((p) => p !== undefined)) {
       const plain = `http://${pages.cname}/${path}`
       const r = await probe(plain)
       expect([301, 308].includes(r.status) && r.location === `${site}${path}`,
@@ -220,10 +231,20 @@ async function smokeOnce(site, { records, versions, names, files, pages, slug })
 }
 
 // Pages may serve the previous deployment for a while after deploy-pages returns.
-export async function smoke(site, retries, context) {
+// manifest: the file of the build's manifest; context, in its place, the
+// prepared { files, names, pages, slug }.
+export async function smoke(site, retries, { manifest, context } = {}) {
   if (!Number.isInteger(retries) || retries < 0) return [`--retries must be a non-negative integer, got ${retries}`]
-  const dir = root()
-  const ctx = context ?? { ...localFiles(dir), pages: settings().pages, slug: repoSlug() }
+  let ctx = context
+  if (!ctx) {
+    if (!manifest) return ['--manifest names no file; build the site with Hugs and its --manifest first']
+    const dir = root()
+    try {
+      ctx = { files: readManifest(manifest, readShowcase(dir).site), names: cardNames(dir), pages: settings(dir).pages, slug: repoSlug() }
+    } catch (e) {
+      return [e.message]
+    }
+  }
   let errors = []
   for (let i = 0; i <= retries; i++) {
     errors = await smokeOnce(slash(site), ctx)
@@ -301,7 +322,7 @@ export function workflowReport(workflows, declared, slug) {
   return report
 }
 
-async function doctor() {
+async function doctor(manifest) {
   const report = []
   const ok = (m) => report.push(['ok', m])
   const fail = (m) => report.push(['fail', m])
@@ -347,9 +368,11 @@ async function doctor() {
     if (!errors.length) ok(`Pages publishes ${actual.html_url} from GitHub Actions${actual.https_enforced ? ', HTTPS enforced' : ''}`)
     if (actual.https_certificate?.expires_at) ok(`the certificate of ${actual.cname} is ${actual.https_certificate.state}, valid until ${actual.https_certificate.expires_at}`)
     const site = expectedSite(want, slug)
-    const smokeErrors = await smoke(site, 0)
+    // without a manifest: the page, 404 and the redirects only
+    const smokeErrors = await smoke(site, 0, manifest ? { manifest } : { context: { files: [], names: cardNames(root()), pages: want, slug } })
     smokeErrors.forEach((e) => fail(`site: ${e}`))
-    if (!smokeErrors.length) ok(`site ${site} serves the page, its assets, the page of every project and every installer and served file`)
+    if (!smokeErrors.length) ok(`site ${site} serves ${manifest ? 'every file of the build, byte for byte' : 'its page and redirects to https'}`)
+    if (!manifest) report.push(['skip', `the files of ${site} are not compared with a build: build it (AGENTS.md, Look at it), then pass --manifest _site.json`])
   }
   return report
 }
@@ -359,12 +382,28 @@ async function main(mode, rest) {
   for (let i = 0; i < rest.length; i++) {
     if (rest[i] === '--retries') opts.retries = rest[++i]
     else if (rest[i] === '--port') opts.port = rest[++i]
+    else if (rest[i] === '--manifest') opts.manifest = rest[++i]
     else opts._.push(rest[i])
   }
   switch (mode) {
     case 'pages': {
       const errors = pagesCheck(opts._[0])
       errors.forEach((e) => console.error(`pages: ${e}`))
+      process.exit(errors.length ? 1 : 0)
+    }
+    case 'showcase': {
+      const errors = showcaseCheck(readShowcase())
+      errors.forEach((e) => console.error(`showcase: ${e}`))
+      if (!errors.length) console.log(`showcase: ${SHOWCASE} builds the site ${SETTINGS} expects`)
+      process.exit(errors.length ? 1 : 0)
+    }
+    case 'inventory': {
+      if (!opts.manifest) throw new Error('--manifest names no file; build the site with Hugs and its --manifest first')
+      const dir = root()
+      const files = readManifest(opts.manifest, readShowcase(dir).site)
+      const errors = inventoryErrors(files, dir)
+      errors.forEach((e) => console.error(`inventory: ${e}`))
+      if (!errors.length) console.log(`inventory: the build serves the installers and dist/ of the repository and a page for every card, ${files.length} files`)
       process.exit(errors.length ? 1 : 0)
     }
     case 'settings': {
@@ -375,9 +414,9 @@ async function main(mode, rest) {
       process.exit(errors.length ? 1 : 0)
     }
     case 'smoke': {
-      const errors = await smoke(opts._[0], Number(opts.retries ?? 20))
+      const errors = await smoke(opts._[0], Number(opts.retries ?? 20), { manifest: opts.manifest })
       errors.forEach((e) => console.error(`smoke: ${e}`))
-      if (!errors.length) console.log(`smoke: ${slash(opts._[0])} serves the page, the page of every project and every installer and served file`)
+      if (!errors.length) console.log(`smoke: ${slash(opts._[0])} serves every file of the build, byte for byte`)
       process.exit(errors.length ? 1 : 0)
     }
     case 'serve': {
@@ -389,12 +428,12 @@ async function main(mode, rest) {
       break
     }
     case 'doctor': {
-      const report = await doctor()
+      const report = await doctor(opts.manifest)
       for (const [status, msg] of report) console.log(`${status.padEnd(6)} ${msg}`)
       process.exit(report.some(([s]) => s === 'fail') ? 1 : 0)
     }
     default:
-      console.error('usage: site.mjs pages|settings|smoke|serve|doctor ...')
+      console.error('usage: site.mjs showcase|inventory|pages|settings|smoke|serve|doctor ...')
       process.exit(2)
   }
 }

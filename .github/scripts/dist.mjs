@@ -1,12 +1,22 @@
-// The hub's own scripts of dist/ that it serves: a script that downloads a
-// release archive must check it, and a vendored tool must pin its version,
-// check a SHA-256 per platform and download over https, following the
-// redirect of GitHub. The build stops on any of these: a script piped into sh
-// is not served unchecked. The installers of catalog/ are not looked at here:
-// their check is install-action's.
+#!/usr/bin/env node
+// The showcase's own scripts of dist/ that the site serves: a script that
+// downloads a release archive must check it, and a vendored tool must pin its
+// version, check a SHA-256 per platform and download over https, following
+// the redirect of GitHub. cd.scripts.yml stops before the build on any of
+// these: a script piped into sh is not served unchecked. The installers of
+// catalog/ are not looked at here: their check is install-action's. Where a
+// file of dist/ may stand, and which file a card takes, is the build's (Hugs).
+//
+//   node .github/scripts/dist.mjs [--root .]
+//
+// Exit 1 on a script that fails its check, 2 on a bad call. A release script
+// whose name has a card in catalog/ is a leftover: not served, not checked,
+// named in a warning until it is deleted.
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 
 const body = (text, fn) => new RegExp(`^${fn}\\(\\) \\{\\n([\\s\\S]*?)^\\}`, 'm').exec(text)?.[1] ?? ''
 const value = (text, key, lead = '') => new RegExp(`^${lead}${key}=["']?([^"'\\n]*)["']?$`, 'm').exec(text)?.[1] ?? null
@@ -49,6 +59,42 @@ export function scriptErrors(text, path) {
   return errors
 }
 
-// Every served file of dist/ (readDist of read.mjs), leftovers aside: those
-// are not served.
+// The names of the cards of the showcase: every catalog/<name>/ with its index.json.
+export function cardNames(root) {
+  const dir = join(root, 'catalog')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir).filter((name) => existsSync(join(dir, name, 'index.json'))).sort()
+}
+
+// The files of dist/, by their path under it: served, and the leftovers, the
+// files under the name of a card, which takes their address.
+export function readDist(root, cards = cardNames(root)) {
+  const dir = join(root, 'dist')
+  const taken = new Set(cards)
+  const served = [], leftovers = []
+  const walk = (rel) => {
+    for (const entry of readdirSync(join(dir, rel)).sort()) {
+      const p = rel ? `${rel}/${entry}` : entry
+      if (statSync(join(dir, p)).isDirectory()) walk(p)
+      else (taken.has(p) ? leftovers : served).push(p)
+    }
+  }
+  if (existsSync(dir)) walk('')
+  return { dir, served, leftovers }
+}
+
+// Every served file of dist/, leftovers aside: those are not served.
 export const distErrors = (dist) => dist.served.flatMap((p) => scriptErrors(readFileSync(join(dist.dir, p), 'utf8'), p))
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  let values
+  try {
+    ({ values } = parseArgs({ options: { root: { type: 'string', default: '.' } } }))
+  } catch (e) { console.error(`dist: ${e.message}; usage: dist.mjs [--root DIR]`); process.exit(2) }
+  const dist = readDist(values.root)
+  const errors = distErrors(dist)
+  for (const e of errors) console.error(`dist: ${e}`)
+  for (const l of dist.leftovers) console.log(`warning: dist/${l}: a leftover, catalog/${l}/ has the address; delete it`)
+  if (!errors.length) console.log(`dist: ${dist.served.length} served file(s) of dist/ pass their check`)
+  process.exit(errors.length ? 1 : 0)
+}

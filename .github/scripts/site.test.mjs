@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { catalogErrors, expectedSite, pagesCheck, projectErrors, resolvePath, scriptErrors, serve, settingsCheck, workflowReport } from './site.mjs'
+import { expectedSite, inventoryErrors, manifestErrors, pagesCheck, readManifest, resolvePath, serve, settingsCheck, showcaseCheck, smoke, workflowReport } from './site.mjs'
 
 const pages = { cname: 'install.octolab.org', https_enforced: true, build_type: 'workflow' }
 
@@ -28,31 +29,6 @@ test('Pages settings: source, domain and HTTPS enforcement', () => {
   assert.deepEqual(settingsCheck({ build_type: 'legacy' }, null, 'o/r'), [])
 })
 
-test('each record has its card, which fetches its installer from this site', () => {
-  const card = (name, origin) => `<article class="card" id="tool-${name}"><div class="command"><code>curl -sSf ${origin}${name} | sh -s -- -b ~/.local/bin</code></div></article>`
-  const site = 'https://install.octolab.org/'
-  // a page built for another origin, and a name that is only the prefix of another
-  const html = card('maintainer', site) + card('pulse', 'http://localhost:4173/') + '<article class="card" id="tool-tool"><code>curl -sSf https://install.octolab.org/toolbox | sh</code></article>'
-  const errors = catalogErrors(html, ['maintainer', 'pulse', 'tool'])
-  assert.equal(errors.length, 2, errors.join('\n'))
-  assert.match(errors[0], /the card of pulse does not fetch it from https:\/\/install\.octolab\.org\/pulse/)
-  assert.match(errors[1], /the card of tool does not fetch it/)
-  assert.match(catalogErrors('<p>maintainer</p>', ['maintainer'])[0], /has no card/)
-})
-
-test('every record has its page, with a row for each file of history', () => {
-  const page = (tag, rows) => ({ status: 200, text: `<div class="version">installer of <a href="r">${tag}</a>, Dec 1, 2026</div><section id="versions">${rows.map((t) => `<tr id="v-${t}"></tr>`).join('')}</section>` })
-  const records = [{ name: 'a', tag: 'v1.0.0' }, { name: 'b', tag: 'v2.0.0' }, { name: 'c', tag: 'v1.0.0' }, { name: 'd', tag: 'v3.0.0' }]
-  const versions = new Map([['a', [{ tag: 'v1.0.0' }, { tag: 'v0.9.0' }]], ['b', [{ tag: 'v2.0.0' }]], ['c', []], ['d', []]])
-  const errors = projectErrors({ a: page('v1.0.0', ['v1.0.0']), b: page('v1.9.0', ['v1.9.0']), c: { status: 404 }, d: page('v3.0.0', []) }, records, versions)
-  assert.equal(errors.length, 4, errors.join('\n'))
-  assert.match(errors[0], /^catalog\/a\/: no version v0\.9\.0 .* rebuild it/)
-  assert.match(errors[1], /^catalog\/b\/: the card does not name v2\.0\.0/)
-  assert.match(errors[2], /^catalog\/b\/: no version v2\.0\.0/)
-  assert.match(errors[3], /^catalog\/c\/: HTTP 404, want the page of c/)
-  // d: a record whose tag has no file of history (an older pin) is no error
-})
-
 test('a workflow off against settings.json is named with the way back', () => {
   const report = workflowReport([
     { name: 'Continuous delivery', path: '.github/workflows/cd.scripts.yml', state: 'disabled_manually' },
@@ -62,17 +38,61 @@ test('a workflow off against settings.json is named with the way back', () => {
   assert.match(report[0][1], /gh workflow enable cd\.scripts\.yml -R octolab\/install/)
 })
 
-test('every script is served byte for byte', async () => {
+test('the site of hugs.json is the one settings.json expects', () => {
+  assert.deepEqual(showcaseCheck({ site: 'https://install.octolab.org' }, pages, 'octolab/install'), [])
+  assert.match(showcaseCheck({ site: 'https://install.example.org' }, pages, 'octolab/install')[0], /builds the site for https:\/\/install\.example\.org\/, .* expects https:\/\/install\.octolab\.org\//)
+  assert.match(showcaseCheck({}, pages, 'octolab/install')[0], /names no site/)
+})
+
+test('the manifest of a build: every address under the site, each with its SHA-256', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'install-manifest-'))
+  const file = join(dir, 'manifest.json')
+  const sum = 'a'.repeat(64)
+  writeFileSync(file, JSON.stringify({ 'https://install.octolab.org/index.html': sum, 'https://install.octolab.org/vendor/gum': sum }))
+  assert.deepEqual(readManifest(file, 'https://install.octolab.org'), [['index.html', sum], ['vendor/gum', sum]])
+  assert.throws(() => readManifest(file, 'https://install.example.org'), /outside https:\/\/install\.example\.org\/; the manifest is not of a build of this showcase/)
+  writeFileSync(file, JSON.stringify({ 'https://install.octolab.org/x': 'abc' }))
+  assert.throws(() => readManifest(file, 'https://install.octolab.org'), /x has no SHA-256/)
+  writeFileSync(file, '{}')
+  assert.throws(() => readManifest(file, 'https://install.octolab.org'), /an empty manifest/)
+})
+
+test('every file of the build is served byte for byte', async () => {
   const served = { 'https://x/a': Buffer.from('#!/bin/sh\necho a\n'), 'https://x/b': Buffer.from('#!/bin/sh\necho old\n') }
   const get = async (url) => served[url] ? { status: 200, body: served[url] } : { status: 404, body: Buffer.alloc(0) }
-  const errors = await scriptErrors('https://x', [
-    ['a', Buffer.from('#!/bin/sh\necho a\n')],
-    ['b', Buffer.from('#!/bin/sh\necho new\n')],
-    ['vendor/c', Buffer.from('#!/bin/sh\n')],
+  const sum = (text) => createHash('sha256').update(text).digest('hex')
+  const errors = await manifestErrors('https://x', [
+    ['a', sum('#!/bin/sh\necho a\n')],
+    ['b', sum('#!/bin/sh\necho new\n')],
+    ['vendor/c', sum('#!/bin/sh\n')],
   ], get)
   assert.equal(errors.length, 2, errors.join('\n'))
-  assert.match(errors[0], /https:\/\/x\/b: differs from the repository; the deployment is older/)
-  assert.match(errors[1], /https:\/\/x\/vendor\/c: HTTP 404, want the script/)
+  assert.match(errors[0], /https:\/\/x\/b: differs from the build; the deployment is older/)
+  assert.match(errors[1], /https:\/\/x\/vendor\/c: HTTP 404, want the file of the build/)
+})
+
+test('the build serves the installers and dist/ of the repository, and a page for every card', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'install-inventory-'))
+  const write = (path, text) => { mkdirSync(join(dir, path, '..'), { recursive: true }); writeFileSync(join(dir, path), text) }
+  const sum = (text) => createHash('sha256').update(text).digest('hex')
+  write('catalog/x/index.json', '{}')
+  write('catalog/x/install.sh', '#!/bin/sh\necho x\n')
+  write('history/x/v1.0.0.json', JSON.stringify({ installer: 'catalog/x/install.sh' }))
+  write('history/x/v0.9.0.json', JSON.stringify({ installer: 'history/x/install.old.sh' }))
+  write('history/x/install.old.sh', '#!/bin/sh\necho old\n')
+  write('dist/x', '#!/bin/sh\necho leftover\n')
+  write('dist/vendor/gum', '#!/bin/sh\necho gum\n')
+  const good = [['catalog/x/index.html', sum('page')], ['x', sum('#!/bin/sh\necho x\n')], ['history/x/install.old.sh', sum('#!/bin/sh\necho old\n')], ['vendor/gum', sum('#!/bin/sh\necho gum\n')]]
+  assert.deepEqual(inventoryErrors(good, dir), [])
+  const errors = inventoryErrors([good[1], ['history/x/install.old.sh', sum('other')]], dir)
+  assert.deepEqual(errors, ['catalog/x/index.html: not in the build', 'history/x/install.old.sh: differs from history/x/install.old.sh', 'vendor/gum: not in the build, want dist/vendor/gum'])
+  // the leftover dist/x is not served: the card has /x
+  assert.match(inventoryErrors([good[0], ['x', sum('#!/bin/sh\necho leftover\n')], good[2], good[3]], dir)[0], /^x: differs from catalog\/x\/install\.sh/)
+})
+
+test('smoke needs the manifest of a build', async () => {
+  assert.match((await smoke('https://x/', 0))[0], /--manifest names no file/)
+  assert.match((await smoke('https://x/', -1))[0], /--retries must be a non-negative integer/)
 })
 
 function site() {

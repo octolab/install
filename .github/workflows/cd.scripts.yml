@@ -14,7 +14,7 @@ on:
       - 'catalog/**'
       - 'dist/**'
       - 'history/**'
-      - 'hub/**'
+      - 'hugs.json'
 
   # an installer published to catalog/ with its file of history/, or a script
   # of dist/, is served from install.octolab.org only after this workflow
@@ -30,7 +30,7 @@ on:
       - 'catalog/**'
       - 'dist/**'
       - 'history/**'
-      - 'hub/**'
+      - 'hugs.json'
 
   workflow_dispatch:
     inputs:
@@ -55,7 +55,7 @@ jobs:
   # own, with a read-only token, whose workspace never reaches the artifact
   # of Pages. It fixes the commit every later job builds, deploys and checks
   check:
-    name: Checking the records
+    name: Checking the inventory and the records
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -75,31 +75,25 @@ jobs:
         with:
           node-version: 24
           check-latest: true
-      # an admitted name may not take a path this site keeps as its own
-      # (vendor/, dotfiles, index.json…): the same check as before admission
-      - name: Check the admitted names
-        env:
-          PUB_INSTALL: ${{ vars.PUB_INSTALL }}
-          GATE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'required' || '' }}
-        run: |
-          if [ -n "${PUB_INSTALL}" ] || [ -n "${GATE}" ]; then node hub/names.mjs --root .
-          else echo 'names: no PUB_INSTALL here, the admitted names are not checked'; fi
+      # a script of dist/ that does not check what it downloads, or a vendored
+      # tool without its pin, its sums or curl --proto '=https' -sSfL
+      - name: Check the scripts of dist/
+        run: node .github/scripts/dist.mjs --root .
       # the incoming records by the check of install-action: only the
-      # directories of names, each a whole pair, valid by the schema, with
-      # the link of this site, agreeing with its installer, and admitted by
-      # PUB_INSTALL. Where the site is deployed the admission is required; a
-      # pull request from a fork gets no vars, and the check says it left the
-      # admission out. A refusal stops the build: the site keeps its last good
-      # deployment
+      # directories of names, each a whole pair, valid by the schema,
+      # agreeing with its installer, and admitted by PUB_INSTALL. Where the
+      # site is deployed the admission is required; a pull request from a
+      # fork gets no vars, and the check says it left the admission out. A
+      # refusal stops the build: the site keeps its last good deployment
       - name: Check the records
         env:
           PUB_INSTALL: ${{ vars.PUB_INSTALL }}
           GATE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'required' || '' }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -- --root . --catalog-url https://install.octolab.org
+          set -- --root .
           if [ -n "${GATE}" ]; then set -- "$@" --gate "${GATE}"; fi
-          npx -y github:octomation/install-action#578715138faee1ede06e6f937b0ee83a97e523cb check "$@" # v0.3.3
+          npx -y github:octomation/install-action#f3242e0b2b887df0ce3f6378eb9b8b531e4d0d87 check "$@" # v0.3.4
 
   build:
     name: Building
@@ -122,14 +116,17 @@ jobs:
         with:
           node-version: 24
           check-latest: true
-      - name: Test the site and its scripts
-        run: node --test --test-concurrency=1 hub/*.test.mjs .github/scripts/*.test.mjs
+      - name: Test the scripts of the site
+        run: node --test --test-concurrency=1 .github/scripts/*.test.mjs
       - name: Set up GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      # the commands of the page name https://install.octolab.org/: refuse
-      # a domain that .github/settings.json does not expect
+      # the commands of the pages name the site of hugs.json: refuse one that
+      # .github/settings.json does not expect, on a pull request too
+      - name: Check the site of the showcase
+        run: node .github/scripts/site.mjs showcase
+      # the same for the domain of Pages
       - name: Check the Pages domain
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
@@ -141,16 +138,54 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/site.mjs settings
-      # the page, the page of every project with its versions, the installer
-      # of each record at /<name>, the installer of each earlier layout at its
-      # path under history/ and every served file of dist/ at its path. The
-      # neighbours come from the field neighbors of each record: nothing is
-      # fetched
+      # the showcase against contract 1: hugs.json, the layout, every record
+      # and the files it names
+      - name: Check the showcase
+        uses: octolab/hugs@0bdfa3a972252ca5997881c3bacbfdb829b49253 # v0.1.0
+        with:
+          command: check
+          root: .
+      # the index, the page of every card with its versions, the installer of
+      # each card at /<name>, each saved installer at its path under history/
+      # and every served file of dist/ at its path; the manifest names every
+      # file with its SHA-256. The neighbours come from the field neighbors of
+      # each record and the lock of the family Hugs carries: no record is
+      # fetched; Hugs downloads the cue it checks with, pinned by its SHA-256
       - name: Build the site
-        run: node hub/build.mjs --root . --out _site
+        uses: octolab/hugs@0bdfa3a972252ca5997881c3bacbfdb829b49253 # v0.1.0
+        with:
+          command: build
+          root: .
+          out: _site
+          manifest: ${{ runner.temp }}/manifest.json
+      # the build serves the installers and dist/ of this commit byte for
+      # byte, and a page for every card: it does not vouch for itself
+      - name: Check the build against the repository
+        env:
+          MANIFEST: ${{ runner.temp }}/manifest.json
+        run: node .github/scripts/site.mjs inventory --manifest "${MANIFEST}"
+      # an admitted name may not take a path this site keeps as its own
+      # (vendor/, dotfiles, index.json…) even before its first card arrives:
+      # the same check as before admission, on the paths of this build
+      - name: Check the admitted names
+        env:
+          PUB_INSTALL: ${{ vars.PUB_INSTALL }}
+          GATE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'required' || '' }}
+          MANIFEST: ${{ runner.temp }}/manifest.json
+        run: |
+          if [ -n "${PUB_INSTALL}" ] || [ -n "${GATE}" ]; then node .github/scripts/names.mjs --root . --manifest "${MANIFEST}"
+          else echo 'names: no PUB_INSTALL here, the admitted names are not checked'; fi
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with: { path: _site }
+      # what the smoke test compares the deployment with
+      - name: Upload the manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manifest
+          path: ${{ runner.temp }}/manifest.json
+          if-no-files-found: error
+          retention-days: 7
 
   deploy:
     name: Deploying
@@ -180,11 +215,18 @@ jobs:
         with:
           node-version: 24
           check-latest: true
-      # Pages may serve the previous deployment for a few minutes: retries 20×15s
+      - name: Download the manifest
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manifest
+          path: ${{ runner.temp }}/build
+      # every file of the build, byte for byte. Pages may serve the previous
+      # deployment for a few minutes: retries 20×15s
       - name: Smoke-test the site
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: node .github/scripts/site.mjs smoke "${PAGE_URL}"
+          MANIFEST: ${{ runner.temp }}/build/manifest.json
+        run: node .github/scripts/site.mjs smoke "${PAGE_URL}" --manifest "${MANIFEST}"
 
   notify:
     name: Notifying

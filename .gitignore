@@ -1,8 +1,12 @@
+# the local environment of the Taskfile
+.env
+
 # agents
 .agents
 .claude
 .codex
 .mcp.json
 
-# the built site (AGENTS.md, Look at it)
+# the built site and its manifest (AGENTS.md, Look at it)
 _site/
+_site.json

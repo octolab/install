@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "install",
   "repository_id": 653571204,
   "tag": "v0.2.1",
   "sha": "bc2aa33fec6ebbfa8dcaca34fce748ecd49b4180",
@@ -9,8 +10,9 @@
   "links": {
     "release": "https://github.com/octomation/pulse/releases/tag/v0.2.1"
   },
+  "notes": null,
   "profile": "published",
-  "publisher": "octomation/install-action@v0.3.2",
+  "written_by": "octomation/install-action@v0.3.2",
   "platforms": [
     "darwin/amd64",
     "darwin/arm64",
@@ -18,15 +20,5 @@
     "linux/arm64"
   ],
   "layout": "e0ed4930c11d5d0af96acb49b1592f3f9274527d3e8d128bb6139e695f4b893a",
-  "installer": "catalog/pulse/install.sh",
-  "install": [
-    {
-      "id": "curl",
-      "command": "curl -sSf https://install.octolab.org/pulse | sh -s -- -b ~/.local/bin v0.2.1"
-    },
-    {
-      "id": "wget",
-      "command": "wget -qO- https://install.octolab.org/pulse | sh -s -- -b ~/.local/bin v0.2.1"
-    }
-  ]
+  "installer": "catalog/pulse/install.sh"
 }

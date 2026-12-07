@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "install",
   "profile": "published",
   "repository_id": 653571204,
   "repository": "octomation/pulse",
@@ -10,7 +11,7 @@
   "links": {
     "release": "https://github.com/octomation/pulse/releases/tag/v0.2.1"
   },
-  "publisher": "octomation/install-action@v0.3.2",
+  "written_by": "octomation/install-action@v0.3.2",
   "project": {
     "name": "pulse",
     "title": "pulse",
@@ -44,17 +45,5 @@
   "script": "install.sh",
   "version_command": null,
   "notice": null,
-  "link": {
-    "url": "https://install.octolab.org/catalog/pulse/",
-    "install": [
-      {
-        "id": "curl",
-        "command": "curl -sSf https://install.octolab.org/pulse | sh -s -- -b ~/.local/bin"
-      },
-      {
-        "id": "wget",
-        "command": "wget -qO- https://install.octolab.org/pulse | sh -s -- -b ~/.local/bin"
-      }
-    ]
-  }
+  "neighbors": []
 }

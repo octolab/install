@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "install",
   "profile": "published",
   "repository_id": 1230552290,
   "repository": "octopot/indexit",
@@ -10,7 +11,7 @@
   "links": {
     "release": "https://github.com/octopot/indexit/releases/tag/v0.4.2"
   },
-  "publisher": "octomation/install-action@v0.3.2",
+  "written_by": "octomation/install-action@v0.3.2",
   "project": {
     "name": "indexit",
     "title": "indexit",
@@ -43,17 +44,5 @@
   "script": "install.sh",
   "version_command": null,
   "notice": null,
-  "link": {
-    "url": "https://install.octolab.org/catalog/indexit/",
-    "install": [
-      {
-        "id": "curl",
-        "command": "curl -sSf https://install.octolab.org/indexit | sh -s -- -b ~/.local/bin"
-      },
-      {
-        "id": "wget",
-        "command": "wget -qO- https://install.octolab.org/indexit | sh -s -- -b ~/.local/bin"
-      }
-    ]
-  }
+  "neighbors": []
 }

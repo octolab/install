@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "install",
   "repository_id": 325270885,
   "tag": "v0.6.2",
   "sha": "8b73de35768ff20dada7cd4930983e92c0513ba4",
@@ -9,8 +10,9 @@
   "links": {
     "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.2"
   },
+  "notes": null,
   "profile": "published",
-  "publisher": "octomation/install-action@v0.3.2",
+  "written_by": "octomation/install-action@v0.3.2",
   "platforms": [
     "darwin/amd64",
     "darwin/arm64",
@@ -18,15 +20,5 @@
     "linux/arm64"
   ],
   "layout": "541dacb7f94410b36212a9229961e8509e9ce663a769fbb54ac1d2150bc672e6",
-  "installer": "catalog/maintainer/install.sh",
-  "install": [
-    {
-      "id": "curl",
-      "command": "curl -sSf https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin v0.6.2"
-    },
-    {
-      "id": "wget",
-      "command": "wget -qO- https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin v0.6.2"
-    }
-  ]
+  "installer": "catalog/maintainer/install.sh"
 }

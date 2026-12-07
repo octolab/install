@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "install",
   "repository_id": 1230552290,
   "tag": "v0.4.2",
   "sha": "9630246284a552c964867982f4cc302594bd71aa",
@@ -9,8 +10,9 @@
   "links": {
     "release": "https://github.com/octopot/indexit/releases/tag/v0.4.2"
   },
+  "notes": null,
   "profile": "published",
-  "publisher": "octomation/install-action@v0.3.2",
+  "written_by": "octomation/install-action@v0.3.2",
   "platforms": [
     "darwin/amd64",
     "darwin/arm64",
@@ -18,15 +20,5 @@
     "linux/arm64"
   ],
   "layout": "3677a9683a27497b92b368cfc133333e8e94944a90d4aaf802e3b4d31d9854d1",
-  "installer": "catalog/indexit/install.sh",
-  "install": [
-    {
-      "id": "curl",
-      "command": "curl -sSf https://install.octolab.org/indexit | sh -s -- -b ~/.local/bin v0.4.2"
-    },
-    {
-      "id": "wget",
-      "command": "wget -qO- https://install.octolab.org/indexit | sh -s -- -b ~/.local/bin v0.4.2"
-    }
-  ]
+  "installer": "catalog/indexit/install.sh"
 }

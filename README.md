@@ -43,6 +43,27 @@ A tool's installer and its card arrive with the tool's release, written by
 [octomation/install-action][install-action]; how a project joins, and what
 this repository does itself, is in [AGENTS.md](AGENTS.md).
 
+### How the site is made
+
+This repository is a showcase of [Hugs][hugs], of type `install`:
+
+```text
+hugs.json                        the showcase: contract 1, type install, its site
+catalog/<name>/index.json        the card of a tool, with install.sh and icon.svg
+history/<name>/<tag>.json        a version, with a saved installer of an earlier layout
+dist/                            the showcase's own scripts and vendored tools
+```
+
+The showcase checks its own inventory (the scripts of `dist/`, the names
+admitted to publish) and, with install-action's check, that every card
+agrees with its installer. Hugs checks the records against its contract and
+builds the site: the pages, the installer of every card at `/<name>`, and
+`dist/` at its paths. Locally, with a checkout of Hugs:
+
+```bash
+HUGS=../hugs ./Taskfile site     # into _site, the manifest of the build in _site.json
+```
+
 ### Third-party tools at a version pinned here
 
 `dist/vendor/` holds installers of atlas, gh, gum and jq:
@@ -60,6 +81,7 @@ run gum --help
 ```
 
 [godownloader]: https://github.com/kamilsk/godownloader
+[hugs]: https://github.com/octolab/hugs
 [install-action]: https://github.com/octomation/install-action
 
 <p align="right">made with ❤️ for everyone by <a href="https://www.octolab.org/">OctoLab</a></p>

@@ -1,71 +1,71 @@
 # Agent guide
 
-This repository is the hub of the install scripts of OctoLab: the site
+This repository is the showcase of the install scripts of OctoLab: the site
 [install.octolab.org](https://install.octolab.org/), the installers it serves
-and the page that lists them. Two things are served:
+and the page that lists them. It is a showcase of type `install` of
+[Hugs](https://github.com/octolab/hugs): its records follow contract 1 of
+Hugs, and Hugs builds its site. Two things are served:
 
 - **the installer of a published tool**, `catalog/<name>/install.sh`, at
   `https://install.octolab.org/<name>`. It arrives with the project's release,
   written by [octomation/install-action](https://github.com/octomation/install-action),
-  next to its record `catalog/<name>/index.json`; the installer of an earlier
+  next to its card `catalog/<name>/index.json`; the installer of an earlier
   layout of its archives, kept in `history/<name>/`, at its path under
   `https://install.octolab.org/history/`;
-- **the hub's own files of `dist/`**, each at its path: older release scripts,
-  vendored tools, a setup script (`dist/vendor/gum` is
+- **the showcase's own files of `dist/`**, each at its path: older release
+  scripts, vendored tools, a setup script (`dist/vendor/gum` is
   `https://install.octolab.org/vendor/gum`).
 
-The page and the page of each project, `https://install.octolab.org/catalog/<name>/`,
-are built from the records, their files of history and the hub's own files.
-Nothing on them about a tool is written here, and no other catalog is read.
+The index, `https://install.octolab.org/`, and the page of each card,
+`https://install.octolab.org/catalog/<name>/`, each with its twins
+(`index.md`, `index.json`) and the feed of releases, are built by Hugs from
+the cards, their files of history and `hugs.json`. Nothing on them about a
+tool is written here.
 
-## What writes what
+## Layout
 
 | Path | Written by | Notes |
 | --- | --- | --- |
-| `catalog/<name>/` | install-action, in a project's release (`publish`) | Exactly `index.json`, the record, `install.sh`, the installer, and `icon.svg` when the record names it. The action owns their format and its check (its [reference](https://install-action.octolab.org/reference/), The record and The check). Never edited here, but to end a publisher, or to rewrite it with the action's own `rewrite` when the hub moves to a version that changes its form |
-| `history/<name>/` | install-action, in the same commit as the record | One file per version, `<tag>.json` (`#Version` of the action's schema): the tag, its commit, the day it came here, the slogan, the release and its note, the platforms, the layout and `installer`, the installer of that layout, and `install`, the commands that install that version by it. `install.<layout>.sh`: the installer of an earlier layout, kept when the layout changed. Never edited here, but to end a publisher |
-| `dist/<name>` of a release | godownloader, install-action v0.1.0–v0.2.0 | Replaceable: served while the name has no record. Once `catalog/<name>/` exists it is a leftover: not served, reported by the build until it is deleted |
+| `hugs.json` | by hand | The showcase: the contract it accepts (`schema: 1`), its type, `install`, and its site, `https://install.octolab.org`. install-action reads it before it writes here; Hugs builds the site for that site |
+| `catalog/<name>/` | install-action, in a project's release (`publish`) | Exactly `index.json`, the card (`#InstallRecord` of the contract), `install.sh`, the installer, and `icon.svg` when the card names it. Facts only: the project, the release, the platforms, the binaries, the layout, the file names of its script and icon, `written_by` and `neighbors`, the links to the project's other channels. No address and no command: Hugs composes them. Never edited here, but to end a publisher |
+| `history/<name>/` | install-action, in the same commit as the card | One file per version, `<tag>.json` (`#InstallVersion`): the tag, its commit, the day it came here, the slogan, the release and its note, the platforms, the layout and `installer`, the path of the installer of that version. `install.<layout>.sh`: the installer of an earlier layout, kept when the layout changed. Never edited here, but to end a publisher |
+| `dist/<name>` of a release | godownloader, install-action v0.1.0–v0.2.0 | Replaceable: served while the name has no card. Once `catalog/<name>/` exists it is a leftover: not served, named by the check of `dist/` until it is deleted |
 | `dist/vendor/<tool>` | by hand | Installers of atlas, gh, gum and jq at a pinned version, for `tools install` of the OctoLab Taskfiles (`bin/lib/tools/tools.bash`, through `@install` of `bin/lib/tools/_.bash`; atlas for octomation/optflow). Each holds the file and the SHA-256 of every platform |
 | `dist/dotfiles`, `dist/lookup` and other files | by hand | The site's own: served as they are |
-| `hub/` | by hand | The build of the site: `read.mjs` reads the records with their field `neighbors`, the files of `history/` and `dist/`; `display.mjs` holds the rules of display; `render.mjs` writes the page and the page of each project; `build.mjs` writes the site; `dist.mjs` checks the scripts of `dist/`; `names.mjs` checks names before admission; `scenarios.mjs` builds the site on stubs (`hub/stubs/`) in its scenarios: this tree as it is, records with and without neighbours, earlier versions, a small and an empty catalog |
-| `.github/workflows/`, `.github/scripts/` | by hand | `cd.scripts.yml` checks, builds and deploys; `site.mjs` checks Pages, smoke-tests the site, serves it locally and reports what is off |
+| `.github/scripts/` | by hand | The showcase's own checks: `dist.mjs` checks the scripts of `dist/`; `names.mjs` checks names before admission; `site.mjs` checks Pages, smoke-tests the site against the manifest of the build, serves it locally and reports what is off |
+| `.github/workflows/` | by hand | `cd.scripts.yml` checks, builds and deploys |
+| `bin/lib/tools/hugs.bash` | by hand | `run site`: the local build (Look at it) |
 | `README.md` | by hand | How to install; the list of tools is the site's |
 
-The card of a published tool comes from its record alone: the title, the
-line and the description, the emoji or the icon, the site, the repository,
-the release and its slogan, the platforms, the binaries, the checksum, the
-oldest release the installer installs (`since`), the state of the project.
-The links to Homebrew, to the agent skills, to the Go module and to the
-release note come from the field `neighbors` of the record: what the project
-passed when it published (below). The page of the project lists its versions
-from `history/<name>/`. The page derives no value and corrects none: a wrong
-one is fixed in the project (its README, its description and topics on
-GitHub) and arrives with its next publication.
+## What the showcase checks, and what Hugs does
 
-### The neighbours this catalog shows
+The showcase checks its own inventory: the scripts of `dist/`
+(`.github/scripts/dist.mjs`), the names admitted in `PUB_INSTALL` against
+the paths of the site (`.github/scripts/names.mjs`), and, with the check of
+install-action, that every card is a whole pair, agrees with its installer
+and is admitted by `PUB_INSTALL`. After the deployment it compares the site
+with the build, file by file.
 
-Declared here, and in the contract of install-action (`#Neighbors`). A
-catalog not in this table is not shown; a field not in it is dropped.
+Hugs, taken as an action by the commit of its release, does the rest:
 
-| Key of `neighbors` | Fields | On the page |
-| --- | --- | --- |
-| `brew` | `url`, `install[]`, `name`, `service` | a link "Homebrew", the command `brew`, `brew services start <name>` when `service` |
-| `skills` | `url` | a link "Agent skills" |
-| `vanity` | `url`, `install[]` | a link "Go module" and its commands `go install` or `go get` |
-| `changelog` | `url`, `slogan` | the release note; the slogan of "what is new" when the record has none |
+- `check`: `hugs.json`, the layout, every card and file of history against
+  contract 1, the files a record names, a card at a tag against the file of
+  that version, and no card on a path the site writes for itself;
+- `build`: the index, the page of every card with its versions and twins,
+  the feed, the installer of every card at `/<name>`, every saved installer
+  at its path under `history/`, and every file of `dist/` at its path. A card
+  takes the address of a release script of `dist/` only, never a folder of
+  `dist/` or another file the showcase keeps; no file of `dist/` takes a path
+  of the site itself. The commands on the pages are composed by the rule of
+  the type, from the card and the site of `hugs.json`; the links to the
+  project's other channels, from `neighbors` of the card and the sites of
+  the lock of the family Hugs carries. A neighbour whose showcase is not in
+  the lock is not shown. `--manifest` writes the SHA-256 of every file by
+  its address on the site.
 
-No key, no block: a missing link fails nothing. A link without a good https
-`url` is dropped whole, a bad fact alone, each with a warning of the build.
-The release on GitHub comes from `links.release` of the record, whatever the
-changelog says. The record is the card of every hub, `schema: 1`, and
-carries its own `link`: the address of its page here,
-`https://install.octolab.org/catalog/<name>/`, and the commands that install
-the current version, `curl -sSf https://install.octolab.org/<name> | sh -s --
--b ~/.local/bin` and the same with `wget -qO-`, the link the other catalogs
-get. The page shows those commands and the `install` of each file of
-history as they are, and derives none: the pin of a card is the command of
-the file of its `since`, else of its tag, and no row without either; a
-card whose link is not of this site stops the build.
+The page derives no value and corrects none: a wrong one is fixed in the
+project (its README, its description and topics on GitHub) and arrives with
+its next publication.
 
 ### What the catalog promises
 
@@ -73,11 +73,11 @@ card whose link is not of this site stops the build.
    site, archived state, name or release text reaches the page only when the
    project publishes again (`cd.hub.yml` of the project, by hand: an empty tag
    is the latest stable release).
-2. The links to the other catalogs are what the project passed at its
-   publication. They may disagree with those catalogs (one publication
-   passed, another failed; a neighbour was revoked). That is allowed; the next
+2. A link to another channel is what the project declared at its
+   publication. It may disagree with that channel (one publication passed,
+   another failed; a neighbour was revoked). That is allowed; the next
    publication puts it right.
-3. No link to a catalog, no block of it: never an error of a record, of the
+3. No link to a channel, no block of it: never an error of a record, of the
    build or of a publication.
 4. A revoked tool leaves this catalog; its installer leaves its address with
    the next deployment. A copy downloaded earlier is not called back: an
@@ -87,83 +87,86 @@ card whose link is not of this site stops the build.
    installation, the App and the projects that hold its credentials are all
    the owner's own.
 
-## What the hub does itself
+## Build and deployment
 
-- **Builds the site** (`cd.scripts.yml`) on every push that changes
-  `catalog/`, `history/`, `dist/`, `hub/`, or the workflows, actions, scripts
-  or settings of `.github/`, and by hand. A publication pushes with the token
-  of the App, and that push runs the build. The build:
-  1. in a job of its own, with a read-only token and a workspace that never
-     reaches the site, checks the admitted names against the site's own
-     paths (`hub/names.mjs`) and the incoming records with the check of
-     install-action:
-     `npx -y github:octomation/install-action#v0.3.3 check --root . --gate required --catalog-url https://install.octolab.org`
-     (CI pins the commit of that tag; without `--gate` on a pull request). Only the directories of names,
-     each a whole pair, valid by the schema, with the link of this site,
-     agreeing with its installer, and
-     admitted by `PUB_INSTALL`. A refusal stops the build; the site keeps
-     its last good deployment. A record whose name was revoked while its
-     directory is still here is such a refusal, by design: this channel serves
-     executable scripts, and only the owner revokes. That job fixes the
-     commit the later jobs build, deploy and smoke-test;
-  2. runs the tests of `hub/` and `.github/scripts/`;
-  3. builds the page, the page of each project with its versions, the
-     installer of each record at `/<name>`, each installer of an earlier
-     layout at its path under `history/`, and every served file of `dist/`
-     (`hub/build.mjs`). Nothing is fetched. A script of `dist/` that does not
-     check what it downloads stops it (`hub/dist.mjs`,
-     [Kinds of scripts](#kinds-of-scripts-of-dist)), and so does a file of
-     history whose installer is missing; a file of history the site cannot
-     read is a warning, and so is a record whose tag has no file;
-  4. deploys to Pages from `main` and smoke-tests the site.
-- **Runs nothing on a schedule.** No daily run, no event between the hubs,
-  no token for them: the records carry what the page shows of the
-  neighbours.
+`cd.scripts.yml` runs on every push that changes `catalog/`, `history/`,
+`dist/`, `hugs.json`, or the workflows, actions, scripts or settings of
+`.github/`, and by hand. A publication pushes with the token of the App, and
+that push runs it. In order:
+
+1. in a job of its own, with a read-only token and a workspace that never
+   reaches the site: the scripts of `dist/` (`.github/scripts/dist.mjs`,
+   [Kinds of scripts](#kinds-of-scripts-of-dist)), then the check of
+   install-action:
+   `npx -y github:octomation/install-action#<commit> check --root . --gate required`
+   (without `--gate` on a pull request). A refusal stops the build; the site
+   keeps its last good deployment. A card whose name was revoked while its
+   directory is still here is such a refusal, by design: this channel serves
+   executable scripts, and only the owner revokes. That job fixes the commit
+   the later jobs build, deploy and smoke-test;
+2. the tests of `.github/scripts/`, the site of `hugs.json` against
+   `.github/settings.json`, and on `main` the Pages domain and settings
+   against it too;
+3. `check` of Hugs, then its `build` into `_site` with the manifest
+   (`uses: octolab/hugs@<commit>`). No record is fetched; Hugs downloads the
+   `cue` it checks with, pinned by its SHA-256;
+4. the build against this commit: the installers and `dist/` byte for byte,
+   a page for every card (`site.mjs inventory`); then the admitted names of
+   `PUB_INSTALL` against the paths of that build (`.github/scripts/names.mjs`);
+5. the deployment to Pages from `main`, then the smoke test: every file of
+   the manifest, byte for byte, but those whose name starts with a dot,
+   which the artifact of Pages leaves out.
+
+It runs nothing on a schedule. No daily run, no event between the
+showcases, no token for them: the records carry what the page shows of the
+neighbours.
 
 ## Publications
 
-A project joins this hub through install-action: its release workflow
-publishes its record and installer here. How a project connects —
-the workflow, the inputs, the block of its AGENTS.md — is the action's
-skill, `skills/install-action/` in
+A project joins this showcase through install-action: its release workflow
+publishes its card and installer here. How a project connects — the
+workflow, the inputs, the block of its AGENTS.md — is the action's skill,
+`skills/install-action/` in
 [octomation/install-action](https://github.com/octomation/install-action),
 and its reference at
-[install-action.octolab.org](https://install-action.octolab.org/). This hub
-writes none of it.
+[install-action.octolab.org](https://install-action.octolab.org/). This
+showcase writes none of it.
 
-What the hub and a project share: the name of this repository as the
+What the showcase and a project share: the name of this repository as the
 action's `catalog-repository`, the organization variable `PUB_INSTALL` (name
-→ repository id), the schema of a record and of a file of history, and the
-check. The check runs here before every build. The project passes the links
-of its other catalogs to `publish` (input `links`, from the helper `link` of
-each action it uses); install-action cuts them to the table above and writes
-`neighbors`. A publication of a tag older than the record's writes the file
-of that version only: the record, the installer and `/<name>` stay.
+→ repository id), contract 1 of Hugs, and the check. Before it writes,
+`publish` reads `hugs.json` here and refuses when the type is not `install`
+or the showcase accepts an older contract than the action writes. The
+project passes the links of its other channels to `publish` (input `links`,
+from the helper `link` of each action it uses); install-action writes them
+into `neighbors`. A publication of a tag older than the card's writes the
+file of that version only: the card, the installer and `/<name>` stay.
 
-A record has no derived form in this channel: the first publication of a
-project writes its record and the file of its version, and the history of
+A card has no derived form in this channel: the first publication of a
+project writes its card and the file of its version, and the history of
 earlier versions grows by publishing their tags. A project whose
 `dist/<name>` installed older tags sets the action's `since` at its first
-publication, to the oldest release of the same layout: without it the
-record takes the address and a pinned older tag is refused. Until a project
-publishes, its `dist/<name>` is served and named on the page.
+publication, to the oldest release of the same layout. Until a project
+publishes, its `dist/<name>` is served.
 
 ### Admit a name
 
 The owner of octolab edits `PUB_INSTALL`, while no publication of the names
 it changes runs. Before a name is admitted, the whole candidate value is
-compared with this site's own paths:
+compared with this site's own paths, those of a build of this tree
+(Look at it):
 
 ```sh
 v="$(gh variable get PUB_INSTALL --org octolab)"
-PUB_INSTALL="$(printf '%s' "$v" | jq -c --arg p <name> '. + {($p): 1}')" node hub/names.mjs
+PUB_INSTALL="$(printf '%s' "$v" | jq -c --arg p <name> '. + {($p): 1}')" node .github/scripts/names.mjs --manifest _site.json
 ```
 
-A release script of `dist/` under the name is no collision: the record takes
+A release script of `dist/` under the name is no collision: the card takes
 its address. A collision means the name is taken here: the project sets the
 action's `name` input to another one. When it passes, the owner runs the
 command the action printed in the failed job of the project, which adds the
-real repository id, and reruns that job.
+real repository id, and reruns that job. The check of Hugs refuses a card
+under a taken name as well, but only once the card is here.
 
 ### End a publisher, revoke a name
 
@@ -179,45 +182,39 @@ when done by hand:
 1. Remove the name from `PUB_INSTALL`.
 2. In one commit here: remove `catalog/<name>/` and `history/<name>/`, and
    `dist/<name>` if a leftover of an older script is still there: without a
-   record it is served again at `/<name>`.
-3. Check the working copy with the value the variable has now:
+   card it is served again at `/<name>`.
+3. Check the working copy with the value the variable has now, by the
+   commit of install-action that `cd.scripts.yml` pins:
 
    ```sh
-   PUB_INSTALL="$(gh variable get PUB_INSTALL --org octolab)" npx -y github:octomation/install-action#v0.3.3 check --root . --gate required --catalog-url https://install.octolab.org
+   PUB_INSTALL="$(gh variable get PUB_INSTALL --org octolab)" npx -y github:octomation/install-action#<commit> check --root . --gate required
    ```
 
 4. Push. Until step 2 is on `main`, every build of the site stops at its
-   check, names the record and keeps the last deployment: the signal goes to
+   check, names the card and keeps the last deployment: the signal goes to
    the owner, who revoked.
 
-The links the other catalogs hold to the revoked tool stay until their next
+The links the other channels hold to the revoked tool stay until their next
 publication (promise 2). To give a name to another repository: the same,
 with the new id added after step 1; the new repository's first publication
 writes the rest.
 
-### Move to another version of install-action
+### Move to another version of install-action or of Hugs
 
-The hub moves first, the projects after it. The check of `cd.scripts.yml`
-runs the action by `npx`, pinned by the commit of its tag; Dependabot does
-not move an `npx` pin, so this is by hand:
+The showcase moves first, the projects after it. `cd.scripts.yml` takes Hugs
+by `uses: octolab/hugs@<commit> # vX.Y.Z`, which Dependabot moves, and runs
+install-action by `npx`, pinned by the commit of its tag, which Dependabot
+does not move:
 
-1. If the version brings a new `schema` number of a record or of a file of
-   history, or new fields the page shows, teach `hub/read.mjs` them, with a
-   test of their values; a record of a number the hub does not read stops
-   the build.
-2. If the version changes the form of the records already here, rewrite
-   them with its own command, which touches no installer:
-   `npx -y github:octomation/install-action#vX.Y.Z rewrite --root . --catalog-url https://install.octolab.org`,
-   then its check. v0.3.3 is such a version: the card of v0.3.1 to v0.3.2,
-   `schema: 2`, becomes `schema: 1` with its `link`, and each file of
-   history gets `install`.
-3. Pin the commit of the new tag in the check of `cd.scripts.yml`, in one
-   commit with steps 1 and 2.
-4. Deploy, and only then move the projects' workflows to that version.
+1. If the version brings another contract, move Hugs and install-action
+   together, to versions of the same contract, and raise `schema` of
+   `hugs.json` in the same commit.
+2. Pin the commit of the new tag in the check of `cd.scripts.yml`.
+3. Deploy, and only then move the projects' workflows to that version.
 
 ## Kinds of scripts of dist/
 
-`hub/dist.mjs` tells them apart by their content:
+`.github/scripts/dist.mjs` tells them apart by their content:
 
 | Kind | Recognised by | Checked |
 | --- | --- | --- |
@@ -227,14 +224,11 @@ not move an `npx` pin, so this is by hand:
 | `script` | any other file that starts with `#!` | nothing: read it before you change it |
 
 A failed check stops the build. A file of `dist/` may not take a path the
-site has itself (`RESERVED` of `hub/build.mjs`: `index.html`, `index.json`,
-`404.html`, `hub.css`, `hub.js`, `icon.svg`, `icons`, `catalog`, `history`).
-No name of a record may be one of them either. A record takes the
-address of a release script only: a record under the name of a vendored
-tool, a setup script or another file the site keeps stops the build. The
-page lists the
-names of the served scripts under "Older addresses still answer" until
-their project publishes a record.
+site writes for itself (the index and its twins, `feed.xml`, `llms.txt`,
+`kit/`, `catalog/`, `history/`, `CNAME`, `.nojekyll`): the build of Hugs
+refuses it. No card may take one either. A card takes the address of a
+release script only: a card under the name of a vendored tool, a setup
+script or another file the site keeps stops the build.
 
 ## curl and redirects
 
@@ -274,7 +268,7 @@ alone.
 
 ## Change a script of dist/
 
-- **A new script of the hub's own** (a vendored tool, a setup script): write
+- **A new script of the showcase's own** (a vendored tool, a setup script): write
   it into `dist/` in its own commit; never run it on your machine outside a
   directory made for it, never with root. It is served from the next build.
 - **A tool that published its record:** delete its `dist/<name>`, now a
@@ -288,40 +282,44 @@ alone.
 ## Look at it
 
 Build the site as Pages will serve it, serve it, smoke-test it and open it,
-in light and dark, on a wide and a narrow screen. Ports 17840–17843 belong to
-the local services of OctoLab: never use them here.
+in light and dark, on a wide and a narrow screen. The build needs a checkout
+of [octolab/hugs](https://github.com/octolab/hugs), at the commit
+`cd.scripts.yml` pins, named by `HUGS` in the environment or in `.env`.
+Ports 17840–17843 belong to the local services of OctoLab: never use them
+here.
 
 ```sh
-node --test --test-concurrency=1 hub/*.test.mjs .github/scripts/*.test.mjs
-node hub/build.mjs --root . --out _site
+node --test --test-concurrency=1 .github/scripts/*.test.mjs
+HUGS=../hugs ./Taskfile site          # the checks of dist/, then hugs.mjs build into _site, its manifest in _site.json
+node .github/scripts/site.mjs inventory --manifest _site.json
 node .github/scripts/site.mjs serve _site --port 4173 &
-node .github/scripts/site.mjs smoke http://localhost:4173/ --retries 0
+node .github/scripts/site.mjs smoke http://localhost:4173/ --manifest _site.json --retries 0
 ```
 
-The build scenarios run on stubs, without the network:
-`node hub/scenarios.mjs all` writes each into `hub/out/<scenario>/`
-(`as-is`: this tree; `target`: the records and files of history of
-`hub/stubs/`; `no-neighbours`; `history`: earlier versions and a saved
-installer). With `--install-action <a checkout of octomation/install-action>`
-they also run `cue vet` of the records and of the files of history by its
-schemas and its check of the records, the names of the stubs admitted by
-`hub/stubs/PUB_INSTALL.json`; without it those are skipped. The stubs carry the links of the neighbours
-as each neighbour gives them.
+`./Taskfile site` runs, at the root of the repository:
+
+```sh
+node .github/scripts/dist.mjs --root .
+node "$HUGS/hub/hugs.mjs" build --root . --repository octolab/install --out _site --manifest _site.json
+```
+
+`node "$HUGS/hub/hugs.mjs" check --root . --repository octolab/install`
+runs the check of Hugs alone.
 
 ## Pages and HTTPS
 
 The site is served from the custom domain `install.octolab.org` by GitHub
 Pages, built by GitHub Actions, with Enforce HTTPS on. `.github/settings.json`
-declares all three; `cd.scripts` refuses to build for another domain, checks
-the settings on GitHub before every deployment and, after it, checks that
-the page, its assets and the page of every project with the version of its
-record answer, that every installer, every installer of an earlier layout and
-every served file is served byte for byte, that unknown paths get the site's
-own 404, that `http://install.octolab.org/` and the plain address of a script
-redirect to `https://`, and that `octolab.github.io/install/` redirects to
-the domain. `site.mjs doctor` runs the same checks locally, reports the
-default token of workflows when it can write, and lists the workflows that
-are off, with the ones `.github/settings.json` keeps off on purpose. The
+declares all three; `cd.scripts` refuses to build for another domain, or for
+a site of `hugs.json` other than it, checks the settings on GitHub before
+every deployment and, after it, checks that every file of the build is served
+byte for byte, that unknown paths get 404, that
+`http://install.octolab.org/` and the plain address of a script redirect to
+`https://`, and that `octolab.github.io/install/` redirects to the domain.
+`site.mjs doctor --manifest _site.json` runs the same checks locally (without
+`--manifest`, all but the comparison of the files), reports
+the default token of workflows when it can write, and lists the workflows
+that are off, with the ones `.github/settings.json` keeps off on purpose. The
 workflows are described in [.github/workflows/README.md](.github/workflows/README.md).
 
 ## Ground rules

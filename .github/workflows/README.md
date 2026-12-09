@@ -59,8 +59,7 @@ flowchart LR
   tests --> pages[Pages URL, settings and the site of hugs.json]
   pages --> hugs[Hugs: check, then build with its manifest]
   hugs --> inventory[the build against the repository]
-  inventory --> names[admitted names against the paths of the build]
-  names --> deploy{main, not a PR?}
+  inventory --> deploy{main, not a PR?}
   deploy -- yes --> site[(GitHub Pages)] --> smoke[smoke test: every file of the manifest] --> notify[notify]
   deploy -- no --> skip([artifact only])
 ```
@@ -74,12 +73,11 @@ flowchart LR
   `curl --proto '=https' -sSfL`, stops the build
   (`.github/scripts/dist.mjs`). It runs first, in the job `check`.
 - **The check of the records** is install-action's ([its reference, The check](https://install-action.octolab.org/reference/#the-check)):
-  `npx -y github:octomation/install-action#<sha> check --root .`, with
-  `--gate required` on main. A refusal stops the build and the previous
-  deployment stays online. That includes a record whose name `PUB_INSTALL` no
-  longer admits: revoked the name, delete `catalog/<name>/` and
-  `history/<name>/` in the same change; the skill `revoke` of install-action
-  does both (AGENTS.md, End a publisher).
+  `npx -y github:octomation/install-action#<sha> check --root .`: every card
+  a whole pair agreeing with its installer, and each name of one repository
+  across its card and its history. It does not read `PUB_INSTALL`, which
+  only admits publishers when the action writes. A refusal stops the build
+  and the previous deployment stays online.
 - **Hugs** (`uses: octolab/hugs@<sha>`): `check` holds the showcase to its
   contract, `build` writes the site into `_site` and its manifest, the
   SHA-256 of every file by its address. A card or a file of `dist/` on a path
@@ -92,10 +90,6 @@ flowchart LR
   must hold the installer of every card at `/<name>`, every saved installer
   of `history/` and every served file of `dist/` with the SHA-256 of the file
   here, and the page of every card. The build does not vouch for itself.
-- **The admitted names** are compared with the paths of that build
-  (`.github/scripts/names.mjs`) in every build that has `PUB_INSTALL`: a name
-  admitted over `vendor/`, `dotfiles` or `index.json` fails at once, before
-  its card arrives.
 - `Check the Pages settings` reads the Pages configuration with the workflow
   token (`pages: read`) and fails when the source, the domain or Enforce HTTPS
   differ from `.github/settings.json`; `Check the site of the showcase`, on

@@ -49,14 +49,16 @@ This repository is a showcase of [Hugs][hugs], of type `install`:
 
 ```text
 hugs.json                        the showcase: contract 1, type install, its site
+ownership.yml                    the installer names: one line per name, the repository it belongs to
 catalog/<name>/index.json        the card of a tool, with install.sh and icon.svg
 history/<name>/<tag>.json        a version, with a saved installer of an earlier layout
 dist/                            the showcase's own scripts and vendored tools
 ```
 
-The showcase checks its own inventory (the scripts of `dist/`, the names
-admitted to publish) and, with install-action's check, that every card
-agrees with its installer. Hugs checks the records against its contract and
+The showcase checks its own inventory (the scripts of `dist/`) and, with
+install-action's check, that every card agrees with its installer and that
+an installer name belongs to one repository, the one its line of
+`ownership.yml` gives. Hugs checks the records against its contract and
 builds the site: the pages, the installer of every card at `/<name>`, and
 `dist/` at its paths. Locally, with a checkout of Hugs:
 

@@ -27,12 +27,13 @@ tool is written here.
 | Path | Written by | Notes |
 | --- | --- | --- |
 | `hugs.json` | by hand | The showcase: the contract it accepts (`schema: 1`), its type, `install`, and its site, `https://install.octolab.org`. install-action reads it before it writes here; Hugs builds the site for that site |
+| `ownership.yml` | install-action, in the first publication of a name; a maintainer, by hand | The installer names: one line per name, `<name>: {"<repository id>": "owner/repo"}`, sorted bytewise, each name once, nothing else (no comments, blank lines or indentation), LF and a final newline. The id decides, the `owner/repo` is for reading. See [Names](#names) |
 | `catalog/<name>/` | install-action, in a project's release (`publish`) | Exactly `index.json`, the card (`#InstallRecord` of the contract), `install.sh`, the installer, and `icon.svg` when the card names it. Facts only: the project, the release, the platforms, the binaries, the layout, the file names of its script and icon, `written_by` and `neighbors`, the links to the project's other channels. No address and no command: Hugs composes them. Never edited here, but to end a publisher |
 | `history/<name>/` | install-action, in the same commit as the card | One file per version, `<tag>.json` (`#InstallVersion`): the tag, its commit, the day it came here, the slogan, the release and its note, the platforms, the layout and `installer`, the path of the installer of that version. `install.<layout>.sh`: the installer of an earlier layout, kept when the layout changed. Never edited here, but to end a publisher |
 | `dist/<name>` of a release | godownloader, install-action v0.1.0–v0.2.0 | Replaceable: served while the name has no card. Once `catalog/<name>/` exists it is a leftover: not served, named by the check of `dist/` until it is deleted |
 | `dist/vendor/<tool>` | by hand | Installers of atlas, gh, gum and jq at a pinned version, for `tools install` of the OctoLab Taskfiles (`bin/lib/tools/tools.bash`, through `@install` of `bin/lib/tools/_.bash`; atlas for octomation/optflow). Each holds the file and the SHA-256 of every platform |
 | `dist/dotfiles`, `dist/lookup` and other files | by hand | The site's own: served as they are |
-| `.github/scripts/` | by hand | The showcase's own checks: `dist.mjs` checks the scripts of `dist/`; `names.mjs` checks names before admission; `site.mjs` checks Pages, smoke-tests the site against the manifest of the build, serves it locally and reports what is off |
+| `.github/scripts/` | by hand | The showcase's own checks: `dist.mjs` checks the scripts of `dist/`; `names.mjs` checks a new installer name against the paths of the site and says whether `ownership.yml` gives it to the project, leaves it free or gives it to another repository; `site.mjs` checks Pages, smoke-tests the site against the manifest of the build, serves it locally and reports what is off |
 | `.github/workflows/` | by hand | `cd.scripts.yml` checks, builds and deploys |
 | `bin/lib/tools/hugs.bash` | by hand | `run site`: the local build (Look at it) |
 | `README.md` | by hand | How to install; the list of tools is the site's |
@@ -40,11 +41,15 @@ tool is written here.
 ## What the showcase checks, and what Hugs does
 
 The showcase checks its own inventory: the scripts of `dist/`
-(`.github/scripts/dist.mjs`), the names admitted in `PUB_INSTALL` against
-the paths of the site (`.github/scripts/names.mjs`), and, with the check of
-install-action, that every card is a whole pair, agrees with its installer
-and is admitted by `PUB_INSTALL`. After the deployment it compares the site
-with the build, file by file.
+(`.github/scripts/dist.mjs`) and, with the check of install-action, that
+every card is a whole pair, agrees with its installer, and that an installer
+name belongs to one repository, the one its line of `ownership.yml` gives:
+from install-action v0.4.0, its check fails without the file, on a card or
+a file of history without a line (`<name> has records but no line in
+ownership.yml`), and on one of another `repository_id` than its line.
+`publish` of install-action reads the file too and refuses a name another
+repository holds. After the deployment
+it compares the site with the build, file by file.
 
 Hugs, taken as an action by the commit of its release, does the rest:
 
@@ -83,7 +88,8 @@ its next publication.
    the next deployment. A copy downloaded earlier is not called back: an
    installer is a plain script, and nothing here can reach it.
 5. The token of the App in the publication of a project has every permission
-   of the installation of the App, as reading `PUB_INSTALL` needs. The
+   of the installation of the App, as reading `PUB_INSTALL` at publication
+   needs. The
    installation, the App and the projects that hold its credentials are all
    the owner's own.
 
@@ -98,11 +104,8 @@ that push runs it. In order:
    reaches the site: the scripts of `dist/` (`.github/scripts/dist.mjs`,
    [Kinds of scripts](#kinds-of-scripts-of-dist)), then the check of
    install-action:
-   `npx -y github:octomation/install-action#<commit> check --root . --gate required`
-   (without `--gate` on a pull request). A refusal stops the build; the site
-   keeps its last good deployment. A card whose name was revoked while its
-   directory is still here is such a refusal, by design: this channel serves
-   executable scripts, and only the owner revokes. That job fixes the commit
+   `npx -y github:octomation/install-action#<commit> check --root .`. A
+   refusal stops the build; the site keeps its last good deployment. That job fixes the commit
    the later jobs build, deploy and smoke-test;
 2. the tests of `.github/scripts/`, the site of `hugs.json` against
    `.github/settings.json`, and on `main` the Pages domain and settings
@@ -111,8 +114,7 @@ that push runs it. In order:
    (`uses: octolab/hugs@<commit>`). No record is fetched; Hugs downloads the
    `cue` it checks with, pinned by its SHA-256;
 4. the build against this commit: the installers and `dist/` byte for byte,
-   a page for every card (`site.mjs inventory`); then the admitted names of
-   `PUB_INSTALL` against the paths of that build (`.github/scripts/names.mjs`);
+   a page for every card (`site.mjs inventory`);
 5. the deployment to Pages from `main`, then the smoke test: every file of
    the manifest, byte for byte, but those whose name starts with a dot,
    which the artifact of Pages leaves out.
@@ -133,8 +135,9 @@ and its reference at
 showcase writes none of it.
 
 What the showcase and a project share: the name of this repository as the
-action's `catalog-repository`, the organization variable `PUB_INSTALL` (name
-→ repository id), contract 1 of Hugs, and the check. Before it writes,
+action's `catalog-repository`, the organization variable `PUB_INSTALL` (the
+register of publishers, repository id → `owner/repo`), contract 1 of Hugs,
+and the check. Before it writes,
 `publish` reads `hugs.json` here and refuses when the type is not `install`
 or the showcase accepts an older contract than the action writes. The
 project passes the links of its other channels to `publish` (input `links`,
@@ -149,54 +152,85 @@ earlier versions grows by publishing their tags. A project whose
 publication, to the oldest release of the same layout. Until a project
 publishes, its `dist/<name>` is served.
 
-### Admit a name
+### Admit a repository, choose a name
 
-The owner of octolab edits `PUB_INSTALL`, while no publication of the names
-it changes runs. Before a name is admitted, the whole candidate value is
-compared with this site's own paths, those of a build of this tree
-(Look at it):
+The owner of octolab admits a repository in `PUB_INSTALL`, the register of
+publishers `{"<repository id>": "owner/repo"}`: one key per repository,
+whatever installers it publishes; the `owner/repo` is only for reading. The
+owner runs the command the action printed in the failed job of the project,
+which adds the pair, and reruns that job.
+
+An installer name is the project's choice (the action's `name` input) and
+belongs to the repository its line of `ownership.yml` gives. Before a
+project publishes under a new name, compare it with this site's own paths,
+those of a build of this tree (Look at it), and with `ownership.yml`:
 
 ```sh
-v="$(gh variable get PUB_INSTALL --org octolab)"
-PUB_INSTALL="$(printf '%s' "$v" | jq -c --arg p <name> '. + {($p): 1}')" node .github/scripts/names.mjs --manifest _site.json
+node .github/scripts/names.mjs --manifest _site.json --repository-id <id> --name <name>
 ```
 
-A release script of `dist/` under the name is no collision: the card takes
-its address. A collision means the name is taken here: the project sets the
-action's `name` input to another one. When it passes, the owner runs the
-command the action printed in the failed job of the project, which adds the
-real repository id, and reruns that job. The check of Hugs refuses a card
-under a taken name as well, but only once the card is here.
+`<id>` is the project's repository id, `gh api repos/<owner>/<repo> -q .id`.
+For each name it says `yours` (its line is of that id), `free, claimed by
+the first publication; a maintainer can reserve it now` (no line), or `held
+by <owner/repo> (repository <id>)`, a failure; without `--repository-id`
+every line is another repository's. A release script of `dist/` under the
+name is no path collision: the card takes its address. A collision means
+the name is taken here: the project sets the action's `name` input to
+another one. The check of Hugs refuses a card under a taken path as well,
+but only once the card is here.
+
+### Names
+
+`ownership.yml` at the root holds the installer names, like `CODEOWNERS`
+in git history:
+
+```yaml
+maintainer: {"325270885": "octomation/maintainer"}
+```
+
+- The first publication of a name writes its line, in the same commit as
+  its card: install-action claims a name without a line.
+- A maintainer reserves a name by adding its line by hand, in its sorted
+  place, before any card; a line without a card is a reservation.
+- Only removing the line frees a name, a maintainer's commit. Revoking a
+  name does not.
+- A card or a file of history without a line fails the check of
+  install-action, and so does one of another id than its line.
+- `PUB_INSTALL` admits repositories and never reads `ownership.yml`; the
+  file admits no one.
+- A renamed or moved repository keeps its id and its names; its next
+  publication writes the new `owner/repo` into the line.
 
 ### End a publisher, revoke a name
 
 **The skill of install-action revokes** (`revoke`, run by the owner through an
-agent, with the owner's `gh`; its token may write the variables of the
-organization). Given the name and the reason, it removes the name from
-`PUB_INSTALL` first, so no new publication passes; then, in one commit here,
-removes `catalog/<name>/` and `history/<name>/`, runs the same check as the
-build, and names what was revoked and why in the message: the commit is the
-audit. Run again, it finishes what an interrupted run left. In this order
-when done by hand:
+agent). Given the name and the reason, in one commit here it removes
+`catalog/<name>/` and `history/<name>/`, runs the same check as the build,
+and names what was revoked and why in the message: the commit is the audit.
+Run again, it finishes what an interrupted run left. It does not touch
+`PUB_INSTALL`: the repository stays admitted, and removing its key is the
+owner's separate decision that stops every installer of that repository;
+`revoke` prints that command without running it. In this order when done by
+hand:
 
-1. Remove the name from `PUB_INSTALL`.
-2. In one commit here: remove `catalog/<name>/` and `history/<name>/`, and
+1. In one commit here: remove `catalog/<name>/` and `history/<name>/`, and
    `dist/<name>` if a leftover of an older script is still there: without a
    card it is served again at `/<name>`.
-3. Check the working copy with the value the variable has now, by the
-   commit of install-action that `cd.scripts.yml` pins:
+2. Check the working copy by the commit of install-action that
+   `cd.scripts.yml` pins:
 
    ```sh
-   PUB_INSTALL="$(gh variable get PUB_INSTALL --org octolab)" npx -y github:octomation/install-action#<commit> check --root . --gate required
+   npx -y github:octomation/install-action#<commit> check --root .
    ```
 
-4. Push. Until step 2 is on `main`, every build of the site stops at its
-   check, names the card and keeps the last deployment: the signal goes to
-   the owner, who revoked.
+3. Push.
 
 The links the other channels hold to the revoked tool stay until their next
-publication (promise 2). To give a name to another repository: the same,
-with the new id added after step 1; the new repository's first publication
+publication (promise 2). The line of the name in `ownership.yml` stays: a
+revoke does not free a name. To free it, remove the line in a commit of its
+own; to give the name to another repository: revoke it first, then write
+the new repository's id and `owner/repo` into its line (or remove the line
+and let the new repository's first publication claim it); its publication
 writes the rest.
 
 ### Move to another version of install-action or of Hugs

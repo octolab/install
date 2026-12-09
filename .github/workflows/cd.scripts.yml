@@ -9,12 +9,13 @@ on:
       - '.github/settings.json'
       # every workflow: workflows.test.mjs refuses an action pinned by tag
       - '.github/workflows/**'
-      # a publication of octomation/install-action: catalog/<name>/ and
-      # history/<name>/
+      # a publication of octomation/install-action: catalog/<name>/,
+      # history/<name>/ and the line of a new name in ownership.yml
       - 'catalog/**'
       - 'dist/**'
       - 'history/**'
       - 'hugs.json'
+      - 'ownership.yml'
 
   # an installer published to catalog/ with its file of history/, or a script
   # of dist/, is served from install.octolab.org only after this workflow
@@ -31,6 +32,7 @@ on:
       - 'dist/**'
       - 'history/**'
       - 'hugs.json'
+      - 'ownership.yml'
 
   workflow_dispatch:
     inputs:
@@ -81,19 +83,15 @@ jobs:
         run: node .github/scripts/dist.mjs --root .
       # the incoming records by the check of install-action: only the
       # directories of names, each a whole pair, valid by the schema,
-      # agreeing with its installer, and admitted by PUB_INSTALL. Where the
-      # site is deployed the admission is required; a pull request from a
-      # fork gets no vars, and the check says it left the admission out. A
-      # refusal stops the build: the site keeps its last good deployment
+      # agreeing with its installer, and each record agreeing with the line
+      # of its name in ownership.yml. Who may publish is decided when the action
+      # writes, not here. A refusal stops the build: the site keeps its last
+      # good deployment
       - name: Check the records
         env:
-          PUB_INSTALL: ${{ vars.PUB_INSTALL }}
-          GATE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'required' || '' }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -- --root .
-          if [ -n "${GATE}" ]; then set -- "$@" --gate "${GATE}"; fi
-          npx -y github:octomation/install-action#77c96adba40f877845c542ebad9dc68c1e2f30e5 check "$@" # v0.3.4
+          npx -y github:octomation/install-action#c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8 check --root . # v0.4.0
 
   build:
     name: Building
@@ -164,17 +162,6 @@ jobs:
         env:
           MANIFEST: ${{ runner.temp }}/manifest.json
         run: node .github/scripts/site.mjs inventory --manifest "${MANIFEST}"
-      # an admitted name may not take a path this site keeps as its own
-      # (vendor/, dotfiles, index.json…) even before its first card arrives:
-      # the same check as before admission, on the paths of this build
-      - name: Check the admitted names
-        env:
-          PUB_INSTALL: ${{ vars.PUB_INSTALL }}
-          GATE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'required' || '' }}
-          MANIFEST: ${{ runner.temp }}/manifest.json
-        run: |
-          if [ -n "${PUB_INSTALL}" ] || [ -n "${GATE}" ]; then node .github/scripts/names.mjs --root . --manifest "${MANIFEST}"
-          else echo 'names: no PUB_INSTALL here, the admitted names are not checked'; fi
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with: { path: _site }

@@ -19,7 +19,6 @@ on:
           - Continuous integration (service template)
           - Continuous integration (sparkle)
           - Continuous integration (tool template)
-          - Continuous integration (vendored tools)
           - Workflow runs cleanup
         default: Workflow runs cleanup
         required: true

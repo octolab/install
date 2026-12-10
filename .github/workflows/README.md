@@ -4,7 +4,6 @@
 | --- | --- | --- | --- |
 | [scripts](#scripts) | Continuous delivery | PR and push to main (`catalog/`, `history/`, `dist/`, `hugs.json`, `.github/` workflows, actions, scripts and settings), manual | Check `dist/` and the incoming records, check and build the site with Hugs, deploy it to Pages from main, smoke-test it against the manifest of the build |
 | ci.\<script\> | Continuous integration (\<script\>) | push to main (the script), weekly, manual | Install the script on Linux and compare the version with the latest release |
-| ci.vendor | Continuous integration (vendored tools) | PR and push to main (`dist/vendor/`), manual | Install atlas, gh, gum and jq on Linux and macOS, amd64 and arm64, also without a directory under macOS bash 3.2, and compare each version with its pin |
 | [runs](#runs) | Workflow runs cleanup | monthly, manual | Delete completed runs, with a dry run |
 
 Schedules are in UTC. `cd.scripts` has none on purpose: GitHub disables a
@@ -69,9 +68,7 @@ flowchart LR
   Pages. It fixes the commit of the run; `build` checks it out, and `deploy`
   smoke-tests against it, not against the head of main at that moment.
 - **The scripts of `dist/`**: a release script that does not check its
-  archive, or a vendored tool without its pin, its sums or
-  `curl --proto '=https' -sSfL`, stops the build
-  (`.github/scripts/dist.mjs`). It runs first, in the job `check`.
+  archive stops the build (`.github/scripts/dist.mjs`). It runs first, in the job `check`.
 - **The check of the records** is install-action's ([its reference, The check](https://install-action.octolab.org/reference/#the-check)):
   `npx -y github:octomation/install-action#<sha> check --root .`: every card
   a whole pair agreeing with its installer, and each name of one repository

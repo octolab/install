@@ -21,7 +21,7 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-11-27T07:51:00Z
-updatedAt: 2026-11-27T07:51:01Z
+updatedAt: 2026-12-14T15:45:45Z
 lastEditedAt: null
 closedAt: null
 ---
@@ -70,3 +70,7 @@ whole install.
   `dist/vendor/` for a while.
 - The scripts of release archives (`maintainer`, `godownloader` and the
   rest) and the dotfiles setup.
+
+<!-- 2026-12-14T15:45Z https://github.com/octolab/install/issues/61#issuecomment-7704721566
+Done in part on 2026-12-14. atlas, gh, gum and jq are all in homebrew-core now, so `dist/vendor/`, `ci.vendor.yml` and the vendor kind of the check of `dist/` are removed, and `install.octolab.org/vendor/*` answers 404 after the next deploy. Not done: the callers. `tools install` of the OctoLab Taskfiles (`@install vendor/<tool>` in `bin/lib/tools/tools.bash`) and octomation/optflow (atlas) stop at that step until they install the tools with brew; that move is left open here.
+-->

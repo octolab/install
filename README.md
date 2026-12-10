@@ -52,7 +52,7 @@ hugs.json                        the showcase: contract 1, type install, its sit
 ownership.yml                    the installer names: one line per name, the repository it belongs to
 catalog/<name>/index.json        the card of a tool, with install.sh and icon.svg
 history/<name>/<tag>.json        a version, with a saved installer of an earlier layout
-dist/                            the showcase's own scripts and vendored tools
+dist/                            the showcase's own scripts
 ```
 
 The showcase checks its own inventory (the scripts of `dist/`) and, with
@@ -64,22 +64,6 @@ builds the site: the pages, the installer of every card at `/<name>`, and
 
 ```bash
 HUGS=../hugs ./Taskfile site     # into _site, the manifest of the build in _site.json
-```
-
-### Third-party tools at a version pinned here
-
-`dist/vendor/` holds installers of atlas, gh, gum and jq:
-`curl -sSf https://install.octolab.org/vendor/<tool> | bash -s -- ~/.local/bin`.
-
-The vendored tools serve the Taskfiles of OctoLab projects, whose
-`tools install` fetches them: each script installs one pinned release of the
-upstream tool and checks it against the SHA-256 the release publishes.
-Elsewhere, prefer the upstream's own installer. Locally:
-
-```bash
-alias run=./Taskfile
-run @install ./dist/vendor/gum ./bin/{os}/{arch}
-run gum --help
 ```
 
 [godownloader]: https://github.com/kamilsk/godownloader

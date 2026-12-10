@@ -27,9 +27,9 @@
 // here. A name collides with a path the build
 // writes for itself (the first segment of an address of the manifest that is
 // neither a card's own address nor a file of dist/), with catalog and
-// history, the folders of the layout, with a directory of dist/ (vendor), and
-// with a file of dist/ that the site keeps as its own (a vendored tool, a
-// setup script, a file without #!). A release script of dist/ under the name
+// history, the folders of the layout, with a directory of dist/, and with a
+// file of dist/ that the site keeps as its own (a setup script, a file
+// without #!). A release script of dist/ under the name
 // (godownloader, install-action v0.1.0–v0.2.0) is no collision: the card
 // takes its address and the file becomes a leftover. Exit 1 on a collision
 // or a name held by another repository, 2 on a bad call or an ownership.yml

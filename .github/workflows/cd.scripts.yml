@@ -77,8 +77,7 @@ jobs:
         with:
           node-version: 24
           check-latest: true
-      # a script of dist/ that does not check what it downloads, or a vendored
-      # tool without its pin, its sums or curl --proto '=https' -sSfL
+      # a release script of dist/ that does not check what it downloads
       - name: Check the scripts of dist/
         run: node .github/scripts/dist.mjs --root .
       # the incoming records by the check of install-action: only the

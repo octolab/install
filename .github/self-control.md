@@ -38,5 +38,3 @@ publication of each project by install-action v0.3.1.
   record again: unless its workflow passes `since: v0.1.0` to install-action,
   the boundary moves to that tag. Proven when the workflow of
   octomation/maintainer passes it.
-- [ ] **#61: removing `dist/vendor/`.** Find its callers first: `tools
-  install` of the OctoLab Taskfiles and octomation/optflow.

@@ -327,7 +327,7 @@ byte for byte, that unknown paths get 404, that
 `site.mjs doctor --manifest _site.json` runs the same checks locally (without
 `--manifest`, all but the comparison of the files), reports
 the default token of workflows when it can write, and lists the workflows
-that are off, with the ones `.github/settings.json` keeps off on purpose. The
+that are off, with the command that enables each. The
 workflows are described in [.github/workflows/README.md](.github/workflows/README.md).
 
 ## Ground rules

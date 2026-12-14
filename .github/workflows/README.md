@@ -3,7 +3,6 @@
 | Workflow | Name | Runs on | Does |
 | --- | --- | --- | --- |
 | [scripts](#scripts) | Continuous delivery | PR and push to main (`catalog/`, `history/`, `dist/`, `hugs.json`, `.github/` workflows, actions, scripts and settings), manual | Check `dist/` and the incoming records, check and build the site with Hugs, deploy it to Pages from main, smoke-test it against the manifest of the build |
-| ci.\<script\> | Continuous integration (\<script\>) | push to main (the script), weekly, manual | Install the script on Linux and compare the version with the latest release |
 | [runs](#runs) | Workflow runs cleanup | monthly, manual | Delete completed runs, with a dry run |
 
 Schedules are in UTC. `cd.scripts` has none on purpose: GitHub disables a
@@ -31,12 +30,9 @@ no commit, so the workflow fails at that step until the real commit is
 written; `workflows.test.mjs` lets it pass only until then, and the commit
 that writes the real pins drops that exception.
 
-The checks of godownloader, goimports, golangci-lint and sparkle are off:
-those projects stay at their last release. The checks of service and tool are
-off too: their scripts install nothing until the templates have a release,
-and nothing on the page offers them: they are only served at their
-addresses. `.github/settings.json` records all six, so
-`node .github/scripts/site.mjs doctor` does not report them.
+The showcase does not install its scripts: the publishing action proves the
+installation in its own CI, and this repository checks its records and the
+deployed site.
 
 ```mermaid
 flowchart LR
@@ -113,9 +109,9 @@ Already done for octolab/install; a fresh repository or a fork needs it once:
 2. Settings → Actions → Workflow permissions: read repository contents only,
    and do not let workflows approve pull requests.
 3. Enable the workflows that GitHub disabled for inactivity:
-   `cd.scripts.yml`, `ci.maintainer.yml` and `cleanup.runs.yml`, with
-   `gh workflow enable <file> -R octolab/install`. The last two have a
-   schedule, so a quiet repository disables them again after 60 days; the
+   `cd.scripts.yml` and `cleanup.runs.yml`, with
+   `gh workflow enable <file> -R octolab/install`. The last one has a
+   schedule, so a quiet repository disables it again after 60 days; the
    doctor reports it.
 4. Require SHA pins for the repository, as `.github/settings.json` declares:
    `gh api -X PUT repos/octolab/install/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true`.

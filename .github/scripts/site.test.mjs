@@ -29,11 +29,12 @@ test('Pages settings: source, domain and HTTPS enforcement', () => {
   assert.deepEqual(settingsCheck({ build_type: 'legacy' }, null, 'o/r'), [])
 })
 
-test('a workflow off against settings.json is named with the way back', () => {
+test('an active workflow is ok, one off is named with the way back', () => {
   const report = workflowReport([
-    { name: 'Continuous delivery', path: '.github/workflows/cd.scripts.yml', state: 'disabled_manually' },
-    { name: 'ci (sparkle)', path: '.github/workflows/ci.sparkle.yml', state: 'disabled_manually' },
-  ], { 'ci.sparkle.yml': { state: 'disabled', reason: 'stays' } }, 'octolab/install')
+    { name: 'Continuous delivery', path: '.github/workflows/cd.scripts.yml', state: 'disabled_inactivity' },
+    { name: 'Workflow runs cleanup', path: '.github/workflows/cleanup.runs.yml', state: 'active' },
+    { name: 'Gone', path: '.github/workflows/ci.gone.yml', state: 'deleted' },
+  ], 'octolab/install')
   assert.deepEqual(report.map(([s]) => s), ['fail', 'ok'])
   assert.match(report[0][1], /gh workflow enable cd\.scripts\.yml -R octolab\/install/)
 })

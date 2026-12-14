@@ -47,7 +47,7 @@ function gh(...args) {
 export function settings(dir = root()) {
   const file = join(dir, SETTINGS)
   const cfg = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
-  return { pages: cfg.pages || null, actions: cfg.actions || {}, workflows: cfg.workflows || {} }
+  return { pages: cfg.pages || null, actions: cfg.actions || {} }
 }
 
 // owner/name from GITHUB_REPOSITORY or the origin remote.
@@ -306,18 +306,16 @@ export function serve(dir, port) {
 
 // --- doctor ------------------------------------------------------------------
 
-// The workflows on GitHub against settings.json: every workflow is active
-// unless settings.json keeps it off.
-export function workflowReport(workflows, declared, slug) {
+// The workflows on GitHub: every workflow is active. GitHub disables one
+// after 60 days without activity, and a disabled workflow ignores pushes.
+export function workflowReport(workflows, slug) {
   const report = []
   for (const workflow of workflows.filter((w) => w.path.startsWith('.github/workflows/'))) {
     const file = workflow.path.split('/').at(-1)
-    const state = declared[file]?.state || 'active'
-    // "disabled" accepts any way of being off: by hand, or after 60 days without activity
-    const matches = workflow.state === state || (state === 'disabled' && workflow.state.startsWith('disabled'))
-    if (matches) report.push(['ok', `${workflow.name} is ${workflow.state}${declared[file]?.reason ? `: ${declared[file].reason}` : ''}`])
-    else if (state === 'active') report.push(['fail', `${workflow.name} is ${workflow.state}; after pushing the reviewed YAML, run: gh workflow enable ${file} -R ${slug}`])
-    else report.push(['fail', `${workflow.name} is ${workflow.state}, ${SETTINGS} wants ${state}; run: gh workflow disable ${file} -R ${slug}, or drop it from ${SETTINGS}`])
+    // a deleted file stays listed while it has runs; the next cleanup drops it
+    if (workflow.state === 'deleted') continue
+    if (workflow.state === 'active') report.push(['ok', `${workflow.name} is active`])
+    else report.push(['fail', `${workflow.name} is ${workflow.state}; after pushing the reviewed YAML, run: gh workflow enable ${file} -R ${slug}`])
   }
   return report
 }
@@ -328,7 +326,7 @@ async function doctor(manifest) {
   const fail = (m) => report.push(['fail', m])
   const slug = repoSlug()
   if (!slug) return [['fail', 'cannot resolve the repository; set GITHUB_REPOSITORY or the origin remote']]
-  const { pages: want, actions: policy, workflows: declared } = settings()
+  const { pages: want, actions: policy } = settings()
 
   // the policy of the repository: actions pinned by SHA, as the workflows are
   if (policy.sha_pinning_required !== undefined) {
@@ -351,7 +349,7 @@ async function doctor(manifest) {
 
   try {
     const workflows = JSON.parse(gh('api', `repos/${slug}/actions/workflows`, '--paginate', '--slurp')).flatMap((page) => page.workflows)
-    for (const [status, msg] of workflowReport(workflows, declared, slug)) report.push([status, msg])
+    for (const [status, msg] of workflowReport(workflows, slug)) report.push([status, msg])
   } catch (e) {
     fail(`workflows are not readable (${e.message})`)
   }

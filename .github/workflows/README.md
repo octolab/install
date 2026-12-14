@@ -118,7 +118,15 @@ Already done for octolab/install; a fresh repository or a fork needs it once:
    Every `uses:` of the workflows and of `.github/actions` is pinned by SHA
    already (`.github/scripts/workflows.test.mjs` refuses a tag), so the
    setting stops nothing that runs here.
-5. Dispatch the delivery (`gh workflow run cd.scripts.yml -f reason="first deployment"`),
+5. Settings → Rules → Rulesets, all active:
+   `main` for branch main, rules restrict deletions, require linear history
+   and require signed commits, no bypass; `main rewrites` for branch main,
+   rule block force pushes, bypass the repository admin role, always, so the
+   maintainer can reword a pushed commit and nothing else rewrites main (a
+   bypass covers every rule of its ruleset, hence a ruleset of its own);
+   `release tags` for tags `refs/tags/*--v*`, rules restrict updates and
+   restrict deletions, no bypass, so creation stays open to the publications.
+6. Dispatch the delivery (`gh workflow run cd.scripts.yml -f reason="first deployment"`),
    then run `node .github/scripts/site.mjs doctor`, with `--manifest` of a
    local build to compare the files too.
 

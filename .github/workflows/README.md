@@ -55,14 +55,15 @@ flowchart LR
   pages --> hugs[Hugs: check, then build with its manifest]
   hugs --> inventory[the build against the repository]
   inventory --> deploy{main, not a PR?}
-  deploy -- yes --> site[(GitHub Pages)] --> smoke[smoke test: every file of the manifest] --> notify[notify]
+  deploy -- yes --> guard[guard of Hugs: never an older site over the live one] --> site[(GitHub Pages)] --> smoke[smoke test: every file of the manifest] --> notify[notify]
   deploy -- no --> skip([artifact only])
 ```
 
 - **The check runs in a job of its own**, `check`, with a read-only token:
   the package `npx` fetches never shares a workspace with the artifact of
-  Pages. It fixes the commit of the run; `build` checks it out, and `deploy`
-  smoke-tests against it, not against the head of main at that moment.
+  Pages. It fixes the commit of the run, the one of its event; `build`
+  checks it out, and `smoke` tests against it, not against the head of main
+  at that moment.
 - **The scripts of `dist/`**: a release script that does not check its
   archive stops the build (`.github/scripts/dist.mjs`). It runs first, in the job `check`.
 - **The check of the records** is install-action's ([its reference, The check](https://install-action.octolab.org/reference/#the-check)):
@@ -83,6 +84,27 @@ flowchart LR
   must hold the installer of every card at `/<name>`, every saved installer
   of `history/` and every served file of `dist/` with the SHA-256 of the file
   here, and the page of every card. The build does not vouch for itself.
+- **The guard of the deploy** is Hugs's (`command: guard`), the last step
+  before the deploy, where a re-run of an old run's deploy job runs it
+  again: it refuses a commit other than the one of the event (the one
+  deploy-pages records), one not on main, one behind the live site or
+  diverged from it unless it is the head of main (a rewound or rewritten
+  main deploys with a warning), and any build once a successful deployment
+  was created after the run started, which `check` notes before it reads the
+  commit. The deploy job reads the deployments (`deployments: read`). It
+  holds while the runs take turns in one group that cancels nothing and
+  keeps up to 100 runs waiting (`queue: max`, which actionlint 1.7.12 does
+  not know: `.github/actionlint.yaml` lets it pass). It keeps at most 100
+  pending runs and orders them by when they began waiting, which GitHub does
+  not guarantee: when a newer run overtakes an older one, the older one is
+  refused as behind, red, and the site stays right. The smoke test runs in a
+  job of its own: the deployment takes the result of the deploy job, and a
+  failed smoke test there would hide a served site from the guard. A run
+  made before the guard can still be re-run with its own workflow file for
+  30 days. The guard also holds the build to every newer deployment that may
+  have gone live, and refuses an artifact of an earlier attempt (re-run all
+  jobs); the full rules and the way out are in octolab/hugs,
+  `hub/README.md`.
 - `Check the Pages settings` reads the Pages configuration with the workflow
   token (`pages: read`) and fails when the source, the domain or Enforce HTTPS
   differ from `.github/settings.json`; `Check the site of the showcase`, on

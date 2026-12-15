@@ -42,12 +42,19 @@ on:
         default: manual healthcheck
         required: true
 
-# a running deployment is never cancelled: a later run that fails its build
-# would leave the installer of the earlier one unserved. A queued run may give
-# way to a newer one; both build the head of main
+# no run is cancelled: a later run that fails its build would leave the
+# installer of the earlier one unserved. Every run builds the commit of its
+# event and waits its turn (queue: max): with one pending run per group, a
+# re-run of an old run would cancel the newest one waiting, and the guard then
+# refuses the old one, so nothing deploys.
+# queue: max keeps up to 100 runs waiting, by when each began waiting, an
+# order GitHub does not guarantee: an older run that a newer one overtakes is
+# refused as behind, and the site stays right. The deploys
+# of main take turns in this group, which the guard needs
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read
@@ -63,8 +70,14 @@ jobs:
       contents: read
     outputs:
       sha: ${{ steps.head.outputs.sha }}
+      started: ${{ steps.started.outputs.at }}
 
     steps:
+      # before the commit is read: a deployment created after this moment
+      # may be newer, and the guard of the deploy does not go over it
+      - name: Note the start of the run
+        id: started
+        run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${GITHUB_OUTPUT}"
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,6 +114,9 @@ jobs:
       pages: read
     outputs:
       sha: ${{ needs.check.outputs.sha }}
+      started: ${{ needs.check.outputs.started }}
+      # the attempt that built the artifact the deploy takes
+      attempt: ${{ github.run_attempt }}
 
     steps:
       - name: Checkout the repository
@@ -138,7 +154,7 @@ jobs:
       # the showcase against contract 1: hugs.json, the layout, every record
       # and the files it names
       - name: Check the showcase
-        uses: octolab/hugs@f0940a33c19fc6de93fe43b35306fcff6b87c356 # v0.1.0
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
         with:
           command: check
           root: .
@@ -149,7 +165,7 @@ jobs:
       # each record and the lock of the family Hugs carries: no record is
       # fetched; Hugs downloads the cue it checks with, pinned by its SHA-256
       - name: Build the site
-        uses: octolab/hugs@f0940a33c19fc6de93fe43b35306fcff6b87c356 # v0.1.0
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
         with:
           command: build
           root: .
@@ -163,7 +179,8 @@ jobs:
         run: node .github/scripts/site.mjs inventory --manifest "${MANIFEST}"
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with: { path: _site }
+        # one artifact per attempt: a re-run of the build never leaves deploy-pages two
+        with: { name: 'github-pages-${{ github.run_attempt }}', path: _site }
       # what the smoke test compares the deployment with
       - name: Upload the manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -183,13 +200,49 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
       contents: read
+      deployments: read
       id-token: write
       pages: write
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      - name: Set up Node.js environment
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          check-latest: true
+      # the last step before the deploy: a re-run of an old run's deploy job
+      # skips the checks and the build, and runs this again. The guard of
+      # Hugs refuses a commit other than the one of the event, one not on
+      # main, one behind the live site (an older installer over a newer one)
+      # or diverged from it unless it is the head of main (a rewound or
+      # rewritten main deploys with a warning), and any build once a
+      # successful deployment was created after this run started
+      - name: Guard the live site
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
+        with:
+          command: guard
+          sha: ${{ needs.build.outputs.sha }}
+          started: ${{ needs.build.outputs.started }}
+          attempt: ${{ needs.build.outputs.attempt }}
       - name: Deploy it to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ needs.build.outputs.attempt }}
+
+  # in a job of its own: the github-pages deployment takes the result of the
+  # deploy job, and a failed smoke test there would mark a site that is
+  # served as failed, so the guard would take an older commit for the live one
+  smoke:
+    name: Smoke-testing
+    needs: [ build, deploy ]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+
+    steps:
       # the commit the artifact was built from, not the head of main now
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -210,13 +263,13 @@ jobs:
       # deployment for a few minutes: retries 20×15s
       - name: Smoke-test the site
         env:
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
           MANIFEST: ${{ runner.temp }}/build/manifest.json
         run: node .github/scripts/site.mjs smoke "${PAGE_URL}" --manifest "${MANIFEST}"
 
   notify:
     name: Notifying
-    needs: [ check, build, deploy ]
+    needs: [ check, build, deploy, smoke ]
     runs-on: ubuntu-24.04
     # every run but a pull request speaks, a failed one included
     if: github.event_name != 'pull_request' && !cancelled()

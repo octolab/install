@@ -114,9 +114,21 @@ that push runs it. In order:
    `cue` it checks with, pinned by its SHA-256;
 4. the build against this commit: the installers and `dist/` byte for byte,
    a page for every card (`site.mjs inventory`);
-5. the deployment to Pages from `main`, then the smoke test: every file of
-   the manifest, byte for byte, but those whose name starts with a dot,
-   which the artifact of Pages leaves out.
+5. the guard of Hugs (`command: guard`), the last step of the deploy job
+   before the deploy, so a re-run of an old run's deploy job runs it again:
+   it refuses a commit other than the one of the event, one not on `main`,
+   one behind the live site (the last successful `github-pages` deployment)
+   or diverged from it unless it is the head of `main` (a rewound or
+   rewritten `main` deploys with a warning), and any build once a successful
+   deployment was created after its run started. It holds while the runs
+   take turns in one concurrency group that cancels nothing and keeps up to
+   100 runs waiting. It also holds the build to every newer deployment that
+   may have gone live, and refuses an artifact of an earlier attempt (re-run
+   all jobs); the full rules and the way out are in octolab/hugs,
+   `hub/README.md`. This repository keeps no copy of it;
+6. the deployment to Pages from `main`, then, in a job of its own, the
+   smoke test: every file of the manifest, byte for byte, but those whose
+   name starts with a dot, which the artifact of Pages leaves out.
 
 It runs nothing on a schedule. No daily run, no event between the
 showcases, no token for them: the records carry what the page shows of the

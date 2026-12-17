@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 229588315,
+  "tag": "v1.0.0",
+  "sha": "a6e8ccea9833677dfc101988c3cb6ad0c20ff34f",
+  "published_at": "2026-12-17T12:42:32Z",
+  "listed_at": "2026-12-17T15:29:52Z",
+  "slogan": "From Cobra command to published CLI",
+  "links": {
+    "release": "https://github.com/octomation/go-tool/releases/tag/v1.0.0"
+  },
+  "notes": {
+    "url": "https://go-tool.octolab.org/changelog/v1.0.0/",
+    "slogan": "From Cobra command to published CLI"
+  },
+  "written_by": "octomation/install-action@v0.4.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "aa04d649b99fb20a51bcab61d61a34f89e93c79631f89225c14b80290ffc0b3e",
+  "installer": "catalog/go-tool/install.sh"
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 229588315,
+  "tag": "v1.1.0",
+  "sha": "9f27d3564d86d0a33190220be324a2eff45411d3",
+  "published_at": "2026-12-18T07:02:11Z",
+  "listed_at": "2026-12-18T07:03:12Z",
+  "slogan": "From a tag to the showcases",
+  "links": {
+    "release": "https://github.com/octomation/go-tool/releases/tag/v1.1.0"
+  },
+  "notes": {
+    "url": "https://go-tool.octolab.org/changelog/v1.1.0/",
+    "slogan": "From a tag to the showcases"
+  },
+  "written_by": "octomation/install-action@v0.4.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "aa04d649b99fb20a51bcab61d61a34f89e93c79631f89225c14b80290ffc0b3e",
+  "installer": "catalog/go-tool/install.sh"
+}

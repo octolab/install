@@ -180,6 +180,12 @@ export function inventoryErrors(files, dir) {
   const errors = []
   const built = new Map(files)
   const { pages, files: expected } = showcaseFiles(dir)
+  if (built.has('schema/catalog.v1.json')) {
+    for (const file of ['llms.txt', 'sitemap.xml', 'robots.txt', 'schema/record.v1.json']) {
+      if (!built.has(file)) errors.push(`${file}: not in the build`)
+    }
+    for (const page of [...pages]) pages.push(page.replace(/html$/, 'json'), page.replace(/html$/, 'md'))
+  }
   for (const page of pages) if (!built.has(page)) errors.push(`${page}: not in the build`)
   for (const [path, file] of expected) {
     if (!built.has(path)) errors.push(`${path}: not in the build, want ${file}`)

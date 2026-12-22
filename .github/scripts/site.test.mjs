@@ -85,6 +85,10 @@ test('the build serves the installers and dist/ of the repository, and a page fo
   write('dist/vendor/gum', '#!/bin/sh\necho gum\n')
   const good = [['catalog/x/index.html', sum('page')], ['x', sum('#!/bin/sh\necho x\n')], ['history/x/install.old.sh', sum('#!/bin/sh\necho old\n')], ['vendor/gum', sum('#!/bin/sh\necho gum\n')]]
   assert.deepEqual(inventoryErrors(good, dir), [])
+  const discovery = ['schema/catalog.v1.json', 'schema/record.v1.json', 'robots.txt', 'sitemap.xml', 'llms.txt', 'catalog/x/index.md', 'catalog/x/index.json']
+  const current = [...good, ...discovery.map((file) => [file, sum(file)])]
+  assert.deepEqual(inventoryErrors(current, dir), [])
+  assert.deepEqual(inventoryErrors(current.slice(0, -1), dir), ['catalog/x/index.json: not in the build'])
   const errors = inventoryErrors([good[1], ['history/x/install.old.sh', sum('other')]], dir)
   assert.deepEqual(errors, ['catalog/x/index.html: not in the build', 'history/x/install.old.sh: differs from history/x/install.old.sh', 'vendor/gum: not in the build, want dist/vendor/gum'])
   // the leftover dist/x is not served: the card has /x

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 229588315,
+  "tag": "v1.2.2",
+  "sha": "90f935fb2a09cb2428ffc5d42f1f9fa644cb51f2",
+  "published_at": "2026-12-23T09:41:49Z",
+  "listed_at": "2026-12-23T09:42:36Z",
+  "slogan": "Find the tool template's guides",
+  "links": {
+    "release": "https://github.com/octomation/go-tool/releases/tag/v1.2.2"
+  },
+  "notes": {
+    "url": "https://go-tool.octolab.org/changelog/v1.2.2/",
+    "slogan": "Find the tool template's guides"
+  },
+  "written_by": "octomation/install-action@v0.4.1",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "aa04d649b99fb20a51bcab61d61a34f89e93c79631f89225c14b80290ffc0b3e",
+  "installer": "catalog/go-tool/install.sh"
+}

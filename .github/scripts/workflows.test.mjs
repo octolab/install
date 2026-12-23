@@ -16,7 +16,7 @@ const files = [
 // Dependabot updates the SHA and its comment together.
 
 test('every external action is pinned by full commit SHA, with its tag in a comment', () => {
-  const loose = [], used = new Set()
+  const loose = []
   for (const file of files) {
     for (const [i, line] of readFileSync(file, 'utf8').split('\n').entries()) {
       // `uses: x`, and anywhere in a flow mapping: `- { name: y, uses: x }`
@@ -28,25 +28,11 @@ test('every external action is pinned by full commit SHA, with its tag in a comm
   assert.deepEqual(loose, [])
 })
 
-// the check of the records runs the same package by npx: pinned by commit too
-// npx github:o/r#ref, npx o/r#ref and npx --package=github:o/r#ref alike
-const NPX = /npx\s+(?:-(?!-package)\S+\s+)*(?:--package[= ])?((?:github:)?[\w.-]+\/[\w.-]+#\S+)/g
-test('every package that npx runs is pinned by full commit SHA, the same as its action', () => {
-  const loose = [], pins = []
-  for (const file of files) {
-    for (const [i, line] of readFileSync(file, 'utf8').split('\n').entries()) {
-      for (const m of line.matchAll(NPX)) {
-        const pin = /^(?:github:)?([\w.-]+\/[\w.-]+)#([0-9a-f]{40})$/.exec(m[1])
-        if (!pin) loose.push(`${file.slice(github.length - 7)}:${i + 1}: ${line.trim()}`)
-        else pins.push(pin.slice(1))
-      }
-    }
-  }
-  assert.deepEqual(loose, [])
-  // a uses: and an npx of one action run one commit: Dependabot moves the
-  // uses: line only, so a moved pin fails here
-  const actions = files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/uses:\s*([\w.-]+\/[\w.-]+)@([0-9a-f]{40})/g)].map((m) => [m[1], m[2]]))
-  for (const [repo, sha] of pins) {
-    for (const [r, s] of actions) if (r === repo) assert.equal(sha, s, `npx ${repo}#${sha} and uses: ${r}@${s} must name one commit`)
+test('the delivery and the check share a single reader pin', () => {
+  const workflows = files.map(file => readFileSync(file, 'utf8')).join('\n')
+  assert.match(workflows, /uses: \.\/\.github\/actions\/reader/)
+  for (const repo of ['octomation/install-action', 'octolab/hugs']) {
+    const pins = [...workflows.matchAll(/uses: (\S+)@([0-9a-f]{40})/g)].filter(([, name]) => name === repo)
+    assert.equal(new Set(pins.map(([, , sha]) => sha)).size, 1, repo)
   }
 })

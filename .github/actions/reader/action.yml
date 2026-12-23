@@ -1,0 +1,9 @@
+name: Check the showcase
+description: Check the published records with the action that writes them.
+runs:
+  using: composite
+  steps:
+    - uses: octomation/install-action@bb3bdb1c2faad72d6aa63d9fbc335d7e1ecd20c3 # v0.4.3
+      with:
+        command: vet
+        path: .

@@ -102,8 +102,7 @@ that push runs it. In order:
 1. in a job of its own, with a read-only token and a workspace that never
    reaches the site: the scripts of `dist/` (`.github/scripts/dist.mjs`,
    [Kinds of scripts](#kinds-of-scripts-of-dist)), then the check of
-   install-action:
-   `npx -y github:octomation/install-action#<commit> check --root .`. A
+   install-action through `./.github/actions/reader`. A
    refusal stops the build; the site keeps its last good deployment. That job fixes the commit
    the later jobs build, deploy and smoke-test;
 2. the tests of `.github/scripts/`, the site of `hugs.json` against
@@ -248,14 +247,7 @@ writes the rest.
 
 The showcase moves first, the projects after it. `cd.scripts.yml` takes Hugs
 by `uses: octolab/hugs@<commit> # vX.Y.Z`, which Dependabot moves, and runs
-install-action by `npx`, pinned by the commit of its tag, which Dependabot
-does not move:
-
-1. If the version brings another contract, move Hugs and install-action
-   together, to versions of the same contract, and raise `schema` of
-   `hugs.json` in the same commit.
-2. Pin the commit of the new tag in the check of `cd.scripts.yml`.
-3. Deploy, and only then move the projects' workflows to that version.
+install-action through `.github/actions/reader/action.yml`. Dependabot checks both. Verify both readers in CI before updating the publishers.
 
 ## Kinds of scripts of dist/
 

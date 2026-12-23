@@ -21,14 +21,7 @@ repository's setting. Every workflow declares its permissions, and the
 repository's default token is read-only. Dependabot checks the
 `github-actions` ecosystem of the workflows and of `.github/actions/notify`,
 weekly; it moves a SHA and its comment together, `octolab/hugs` included.
-The check of `cd.scripts.yml` runs install-action by
-`npx …#<sha> # vX.Y.Z`, pinned the same way; `workflows.test.mjs` holds an
-`npx` pin and a `uses:` of the same action to one commit. Dependabot does
-not move an `npx` pin (AGENTS.md, Move to another version of install-action
-or of Hugs). A pin not written yet is forty zeros with `# vX.Y.Z`: it names
-no commit, so the workflow fails at that step until the real commit is
-written; `workflows.test.mjs` lets it pass only until then, and the commit
-that writes the real pins drops that exception.
+The check of `cd.scripts.yml` uses `./.github/actions/reader`, covered by Dependabot too.
 
 The showcase does not install its scripts: the publishing action proves the
 installation in its own CI, and this repository checks its records and the
@@ -60,14 +53,14 @@ flowchart LR
 ```
 
 - **The check runs in a job of its own**, `check`, with a read-only token:
-  the package `npx` fetches never shares a workspace with the artifact of
+  the reader never shares a workspace with the artifact of
   Pages. It fixes the commit of the run, the one of its event; `build`
   checks it out, and `smoke` tests against it, not against the head of main
   at that moment.
 - **The scripts of `dist/`**: a release script that does not check its
   archive stops the build (`.github/scripts/dist.mjs`). It runs first, in the job `check`.
 - **The check of the records** is install-action's ([its reference, The check](https://install-action.octolab.org/reference/#the-check)):
-  `npx -y github:octomation/install-action#<sha> check --root .`: every card
+  `command: vet` in the reader: every card
   a whole pair agreeing with its installer, and each name of one repository
   across its card and its history. It does not read `PUB_INSTALL`, which
   only admits publishers when the action writes. A refusal stops the build

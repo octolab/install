@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 256576533,
+  "tag": "v1.2.2",
+  "sha": "c01690df78c15ae2216eef3521c2d2ebe0ca7446",
+  "published_at": "2026-12-23T10:40:38Z",
+  "listed_at": "2026-12-23T10:41:36Z",
+  "slogan": "Find the service template's guides",
+  "links": {
+    "release": "https://github.com/octomation/go-service/releases/tag/v1.2.2"
+  },
+  "notes": {
+    "url": "https://go-service.octolab.org/changelog/v1.2.2/",
+    "slogan": "Find the service template's guides"
+  },
+  "written_by": "octomation/install-action@v0.4.1",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "3fc33fc328d48f3cff21ce79d92207333253775d202df51828d750d2b1ff8bf1",
+  "installer": "catalog/go-service/install.sh"
+}

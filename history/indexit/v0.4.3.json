@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 1230552290,
+  "tag": "v0.4.3",
+  "sha": "d4f70e7fcbe8d0ba7663de6a0deee1482da0c27f",
+  "published_at": "2026-12-25T13:08:45Z",
+  "listed_at": "2026-12-25T13:09:36Z",
+  "slogan": "Telegram API layer 237",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.3"
+  },
+  "notes": {
+    "url": "https://indexit.octolab.org/changelog/v0.4.3/",
+    "slogan": "Telegram API layer 237"
+  },
+  "written_by": "octomation/install-action@v0.5.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "3677a9683a27497b92b368cfc133333e8e94944a90d4aaf802e3b4d31d9854d1",
+  "installer": "catalog/indexit/install.sh"
+}

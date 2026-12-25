@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1230552290,
   "repository": "octopot/indexit",
-  "tag": "v0.4.2",
-  "sha": "9630246284a552c964867982f4cc302594bd71aa",
-  "published_at": "2026-11-22T18:42:30Z",
-  "slogan": "A steadier line to Telegram",
+  "tag": "v0.4.3",
+  "sha": "d4f70e7fcbe8d0ba7663de6a0deee1482da0c27f",
+  "published_at": "2026-12-25T13:08:45Z",
+  "slogan": "Telegram API layer 237",
   "links": {
-    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.2"
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.3"
   },
-  "written_by": "octomation/install-action@v0.3.2",
+  "written_by": "octomation/install-action@v0.5.0",
   "project": {
     "name": "indexit",
     "title": "indexit",
@@ -26,8 +26,49 @@
     "archived": false,
     "fork": false,
     "upstream": null,
-    "license": "MIT"
+    "license": "MIT",
+    "guides": {
+      "human": "quick-start/",
+      "agent": "guide/agents/"
+    }
   },
+  "neighbors": [
+    {
+      "type": "brew",
+      "showcase": "octolab/homebrew-tap",
+      "name": "indexit",
+      "tag": "v0.4.3",
+      "package": "formula",
+      "service": true
+    },
+    {
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "indexit",
+      "tag": "v0.4.3",
+      "notes": "https://indexit.octolab.org/changelog/v0.4.3/",
+      "slogan": "Telegram API layer 237"
+    },
+    {
+      "type": "skills",
+      "showcase": "octolab/skills",
+      "name": "indexit",
+      "tag": "v0.4.3",
+      "skills": [
+        "indexit"
+      ]
+    },
+    {
+      "type": "vanity",
+      "showcase": "octolab/vanity",
+      "name": "indexit",
+      "tag": "v0.4.3",
+      "module": "go.octolab.org/toolset/indexit",
+      "main_packages": [
+        "go.octolab.org/toolset/indexit"
+      ]
+    }
+  ],
   "icon": "icon.svg",
   "since": "v0.1.0",
   "platforms": [
@@ -42,7 +83,6 @@
   "checksum": "sha256",
   "layout": "3677a9683a27497b92b368cfc133333e8e94944a90d4aaf802e3b4d31d9854d1",
   "script": "install.sh",
-  "version_command": null,
-  "notice": null,
-  "neighbors": []
+  "version_command": "indexit version",
+  "notice": null
 }

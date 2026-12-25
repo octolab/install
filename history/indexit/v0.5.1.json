@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 1230552290,
+  "tag": "v0.5.1",
+  "sha": "3bee4b16cae144eb0538d26c38c99d6215e8a78d",
+  "published_at": "2026-12-25T17:26:31Z",
+  "listed_at": "2026-12-25T17:27:20Z",
+  "slogan": "Apple Reminders, list by list",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.5.1"
+  },
+  "notes": {
+    "url": "https://indexit.octolab.org/changelog/v0.5.1/",
+    "slogan": "Apple Reminders, list by list"
+  },
+  "written_by": "octomation/install-action@v0.5.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "3677a9683a27497b92b368cfc133333e8e94944a90d4aaf802e3b4d31d9854d1",
+  "installer": "catalog/indexit/install.sh"
+}

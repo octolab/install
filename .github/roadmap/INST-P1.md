@@ -1,5 +1,5 @@
 ---
-code: null
+code: INST-P1
 id: PVT_kwDOAuheaM4ABq6c
 fullDatabaseId: "437916"
 number: 1
@@ -86,24 +86,24 @@ closedAt: null
 - [ ] octomation/go-service#109 — dev: gitops with argocd and crossplane
 - [ ] octomation/maintainer#153 — template: go new support
 - [ ] octomation/go-module#145 — docs: provide example for go new
-- [ ] [[issue-9]] — ci/cd: find way to trigger checking workflows when homebrew-tap was updated
-- [ ] [[issue-10]] — ci/cd: find way to regenerate install scripts after godownloader update
+- [x] [[INST-9]] — ci/cd: find way to trigger checking workflows when homebrew-tap was updated
+- [ ] [[INST-10]] — ci/cd: find way to regenerate install scripts after godownloader update
 - [ ] octomation/makefiles#72 — go: support GODEBUG
 - [ ] octomation/makefiles#73 — go: support GOTOOLCHAIN
 - [ ] octomation/go-module#165 — ci/cd: notification failed
-- [ ] [[issue-14]] — dev: fake static api
+- [ ] [[INST-13]] — dev: fake static api
 - [ ] octomation/taskfiles#3 — utility: notify if a run is longer than X sec
 - [ ] octomation/makefiles#75 — go: docker: change entrypoint name
 - [ ] octomation/go-module#171 — ci/cd: docs workflow doesn't work properly for non-custom github pages domain
 - [ ] octomation/makefiles#76 — go: goreleaser: replace --skip-publish flag
-- [ ] [[issue-19]] — ci/cd: fragile pipelines
+- [x] [[INST-15]] — ci/cd: fragile pipelines
 - [ ] octomation/go-module#176 — docs: experiment with readme
 - [ ] octomation/go-module#179 — ci/cd: there is no workflow triggering for dependabot update
 - [ ] octomation/makefiles#77 — go: service: buf integration
 - [ ] octomation/maintainer#175 — maintainance: sync with the go-tool template
 - [ ] octopot/stub#10 — ci/cd: add integration tests
 - [ ] octomation/go-service#173 — ci/cd: broken builds
-- [x] [[issue-38]] — deps: remove okteto
+- [x] [[INST-16]] — deps: remove okteto
 - [ ] octomation/go-module#191 — dev: drop unsupported go versions
 - [ ] octomation/maintainer#193 — github: suggestion: reduce jitter
 - [ ] octomation/maintainer#197 — insights: deps: fetch data from deps.dev
@@ -294,20 +294,20 @@ closedAt: null
 - [x] octomation/go-module#125 — dev: split Taskfile and prepare to autogenerate it
 - [x] octomation/go-module#128 — dev: move docs research outside the codebase and create a discussion for that
 - [x] octomation/go-module#131 — docs: fix broken cover image
-- [x] [[issue-1]] — research: brew installation
+- [x] [[INST-1]] — research: brew installation
 - [x] octomation/maintainer#148 — github: contribution: edge case for contrib suggestion
 - [x] octomation/maintainer#150 — github: contribution: broken heatmap
-- [x] [[issue-2]] — ci/cd: use dist, not root for publishing
-- [x] [[issue-3]] — vendor: port installation scripts
-- [x] [[issue-4]] — ci/cd: add healthcheck scripts
-- [x] [[issue-5]] — docs: readme: update description and link it with homebrew-taps
-- [x] [[issue-6]] — dev: add inventory to manage workflows
-- [x] [[issue-7]] — dev: add hidden description how to install vendor packages
+- [x] [[INST-2]] — ci/cd: use dist, not root for publishing
+- [x] [[INST-3]] — vendor: port installation scripts
+- [x] [[INST-4]] — ci/cd: add healthcheck scripts
+- [x] [[INST-5]] — docs: readme: update description and link it with homebrew-taps
+- [x] [[INST-6]] — dev: add inventory to manage workflows
+- [x] [[INST-7]] — dev: add hidden description how to install vendor packages
 - [x] octomation/vanity#192 — perf: avoid downloading deps
 - [x] octomation/maintainer#155 — github: contribution: simplify arguments format
 - [x] octopot/stub#2 — ci/cd: build docker image
 - [x] octopot/stub#1 — poc: simple traefik application with top-level domains for redirects
-- [x] [[issue-8]] — ci/cd: change goimports check script
+- [x] [[INST-8]] — ci/cd: change goimports check script
 - [x] octomation/go-tool#109 — ci/cd: support go 1.21
 - [x] octomation/go-service#126 — ci/cd: support go 1.21
 - [x] octomation/makefiles#71 — dev: support go 1.21
@@ -315,12 +315,12 @@ closedAt: null
 - [x] octopot/stub#3 — feat: use dynamic config instead of static
 - [x] octomation/taskfiles#1 — sync: update latest changes from forks
 - [x] octomation/maintainer#158 — github: up google/go-github to v55.0.0
-- [x] [[issue-13]] — dev: add atlas installation
-- [x] [[issue-12]] — dev: up github cli to v2.35.0
+- [x] [[INST-12]] — dev: add atlas installation
+- [x] [[INST-11]] — dev: up github cli to v2.35.0
 - [x] octomation/go-module#166 — ci/cd: support Cloudflare pages
 - [x] octomation/go-module#169 (PR) — fix #166: ci/cd: support Cloudflare pages
 - [x] octomation/go-service#152 — boilerplate: stub server with whoami
-- [x] [[issue-15]] — docs: remove -L option and provide wget example
+- [x] [[INST-14]] — docs: remove -L option and provide wget example
 - [x] octomation/maintainer#174 — github: contribution: html markup was changed
 - [x] octomation/maintainer#189 — github: contribution: suggest doesn't work properly in headless mode
 - [x] octomation/maintainer#219 — ci/cd: Continuous integration healthcheck doesn't work properly

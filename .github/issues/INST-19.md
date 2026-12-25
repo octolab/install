@@ -1,5 +1,5 @@
 ---
-code: null
+code: INST-19
 id: I_kwDOItGBGs8AAAABlNcWpg
 databaseId: 6792091302
 number: 64
@@ -21,8 +21,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-04T12:30:22Z
-updatedAt: 2026-12-07T15:04:00Z
-lastEditedAt: 2026-12-07T15:04:00Z
+updatedAt: 2026-12-25T11:03:27Z
+lastEditedAt: 2026-12-25T11:03:27Z
 closedAt: null
 ---
 
@@ -88,7 +88,7 @@ The projects:
   publication (maintainer: `v0.6.2`).
 - [ ] `https://install.octolab.org/catalog/<name>/` answers 200 for each, and
   octolab/homebrew-tap's link check passes.
-- [ ] After its first record, the leftover `dist/<name>` is deleted
+- [x] After its first record, the leftover `dist/<name>` is deleted
   (maintainer, reminders).
 
 ## Out of scope

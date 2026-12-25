@@ -9,7 +9,7 @@ is proven or moved into an issue.
 
 ### GitHub
 
-- [ ] **When reviewing [#64](issues/issue-64.md)**, compare its acceptance
+- [ ] **When reviewing [#64](issues/INST-19.md)**, compare its acceptance
   criteria with the build introduced in `46c7fbb` and the current deployment.
   Close it with the evidence if all criteria hold. Otherwise record the
   remaining work on the issue.

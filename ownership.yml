@@ -1,5 +1,6 @@
 go-service: {"256576533": "octomation/go-service"}
 go-tool: {"229588315": "octomation/go-tool"}
+harness: {"1475521890": "lifeosm/harness"}
 indexit: {"1230552290": "octopot/indexit"}
 maintainer: {"325270885": "octomation/maintainer"}
 pulse: {"653571204": "octomation/pulse"}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 1475521890,
+  "tag": "v0.2.3",
+  "sha": "6511eba0b3ec8de4040a4555044bed9979d2dffb",
+  "published_at": "2026-12-03T20:00:15Z",
+  "listed_at": "2026-12-28T09:53:48Z",
+  "slogan": "The verdict in the resume list",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.2.3"
+  },
+  "notes": {
+    "url": "https://harness.octolab.org/changelog/v0.2.3/",
+    "slogan": "The verdict in the resume list"
+  },
+  "written_by": "octomation/install-action@v0.6.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64"
+  ],
+  "layout": "78af0183bc83d02098ecd4e4217b5b8e77e9866e2e8b5b4133d3048dea84e498",
+  "installer": "catalog/harness/install.sh"
+}

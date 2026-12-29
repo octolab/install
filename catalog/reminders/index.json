@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1477481831,
   "repository": "tact-app/reminders",
-  "tag": "v0.1.0",
-  "sha": "b1034fd9a389f9a48db64c31f5d280efd118d1a4",
-  "published_at": "2026-11-30T16:34:36Z",
-  "slogan": "Reminders with working windows",
+  "tag": "v0.1.1",
+  "sha": "66a7d6d49d04624b19b26a7767732ecd2de85f8a",
+  "published_at": "2026-12-29T09:54:33Z",
+  "slogan": "A shorter name for the CLI skill",
   "links": {
-    "release": "https://github.com/tact-app/reminders/releases/tag/v0.1.0"
+    "release": "https://github.com/tact-app/reminders/releases/tag/v0.1.1"
   },
-  "written_by": "octomation/install-action@v0.3.2",
+  "written_by": "octomation/install-action@v0.6.0",
   "project": {
     "name": "reminders",
     "title": "Tact Reminders",
@@ -26,9 +26,44 @@
     "archived": false,
     "fork": false,
     "upstream": null,
-    "license": "MIT"
+    "license": "MIT",
+    "guides": {
+      "human": "quickstart/",
+      "agent": "agents/"
+    }
   },
-  "icon": null,
+  "neighbors": [
+    {
+      "type": "brew",
+      "showcase": "octolab/homebrew-tap",
+      "name": "reminders",
+      "tag": "v0.1.1",
+      "package": "formula",
+      "service": true
+    },
+    {
+      "type": "skills",
+      "showcase": "octolab/skills",
+      "name": "reminders",
+      "tag": "v0.1.1",
+      "skills": [
+        "cli",
+        "sync"
+      ]
+    },
+    {
+      "type": "vanity",
+      "showcase": "octolab/vanity",
+      "name": "reminders",
+      "tag": "v0.1.1",
+      "module": "go.octolab.org/tact/reminders",
+      "main_packages": [
+        "go.octolab.org/tact/reminders/cmd/reminders",
+        "go.octolab.org/tact/reminders/cmd/remindersctl"
+      ]
+    }
+  ],
+  "icon": "icon.svg",
   "since": "v0.1.0",
   "platforms": [
     "darwin/amd64",
@@ -43,7 +78,6 @@
   "checksum": "sha256",
   "layout": "cdf0308e5b652e74bdac8f1fe6728cdd51e68a3276b5dfdaa2783e7832a36e47",
   "script": "install.sh",
-  "version_command": null,
-  "notice": null,
-  "neighbors": []
+  "version_command": "reminders version",
+  "notice": null
 }

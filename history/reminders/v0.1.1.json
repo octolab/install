@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 1477481831,
+  "tag": "v0.1.1",
+  "sha": "66a7d6d49d04624b19b26a7767732ecd2de85f8a",
+  "published_at": "2026-12-29T09:54:33Z",
+  "listed_at": "2026-12-29T09:55:23Z",
+  "slogan": "A shorter name for the CLI skill",
+  "links": {
+    "release": "https://github.com/tact-app/reminders/releases/tag/v0.1.1"
+  },
+  "notes": null,
+  "written_by": "octomation/install-action@v0.6.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "cdf0308e5b652e74bdac8f1fe6728cdd51e68a3276b5dfdaa2783e7832a36e47",
+  "installer": "catalog/reminders/install.sh"
+}

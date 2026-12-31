@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 1475521890,
+  "tag": "v0.3.0",
+  "sha": "26bb133b19d8e38691b016a17d43618a9f846c62",
+  "published_at": "2026-12-31T16:04:17Z",
+  "listed_at": "2026-12-31T16:04:56Z",
+  "slogan": "Time to declaude",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.3.0"
+  },
+  "notes": {
+    "url": "https://harness.octolab.org/changelog/v0.3.0/",
+    "slogan": "Time to declaude"
+  },
+  "written_by": "octomation/install-action@v0.6.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64"
+  ],
+  "layout": "78af0183bc83d02098ecd4e4217b5b8e77e9866e2e8b5b4133d3048dea84e498",
+  "installer": "catalog/harness/install.sh"
+}

@@ -4,19 +4,19 @@
   "profile": "published",
   "repository_id": 1475521890,
   "repository": "lifeosm/harness",
-  "tag": "v0.2.3",
-  "sha": "6511eba0b3ec8de4040a4555044bed9979d2dffb",
-  "published_at": "2026-12-03T20:00:15Z",
-  "slogan": "The verdict in the resume list",
+  "tag": "v0.3.0",
+  "sha": "26bb133b19d8e38691b016a17d43618a9f846c62",
+  "published_at": "2026-12-31T16:04:17Z",
+  "slogan": "Time to declaude",
   "links": {
-    "release": "https://github.com/lifeosm/harness/releases/tag/v0.2.3"
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.3.0"
   },
   "written_by": "octomation/install-action@v0.6.0",
   "project": {
     "name": "harness",
     "title": "harness",
-    "about": "Dead simple harness for Claude Code and Codex.",
-    "description": "A thin harness for Claude Code and Codex that lets them improve on real practice: every session gets your verdict and a note, and next, a cause and the lessons turned into better rules, skills and prompts.",
+    "about": "A thin harness for Antigravity CLI and Codex.",
+    "description": "A thin harness for Antigravity CLI and Codex. Mark each session as success, failure or work in progress. Your Logbook keeps the verdict, a note and the command to resume the conversation.",
     "emoji": "\ud83e\udea2",
     "url": "https://harness.octolab.org/",
     "kind": "cli",
@@ -34,7 +34,7 @@
       "type": "brew",
       "showcase": "octolab/homebrew-tap",
       "name": "harness",
-      "tag": "v0.2.3",
+      "tag": "v0.3.0",
       "package": "formula",
       "service": false
     },
@@ -42,9 +42,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "harness",
-      "tag": "v0.2.3",
-      "notes": "https://harness.octolab.org/changelog/v0.2.3/",
-      "slogan": "The verdict in the resume list"
+      "tag": "v0.3.0",
+      "notes": "https://harness.octolab.org/changelog/v0.3.0/",
+      "slogan": "Time to declaude"
     }
   ],
   "icon": "icon.svg",

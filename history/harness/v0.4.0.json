@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 1475521890,
+  "tag": "v0.4.0",
+  "sha": "48d101ec7034f740b881deeb31d205ed5b2c23ce",
+  "published_at": "2027-01-01T19:29:44Z",
+  "listed_at": "2027-01-01T19:30:24Z",
+  "slogan": "One place to resume",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.4.0"
+  },
+  "notes": {
+    "url": "https://harness.octolab.org/changelog/v0.4.0/",
+    "slogan": "One place to resume"
+  },
+  "written_by": "octomation/install-action@v0.6.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64"
+  ],
+  "layout": "78af0183bc83d02098ecd4e4217b5b8e77e9866e2e8b5b4133d3048dea84e498",
+  "installer": "catalog/harness/install.sh"
+}

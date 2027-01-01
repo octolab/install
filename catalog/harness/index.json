@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1475521890,
   "repository": "lifeosm/harness",
-  "tag": "v0.3.1",
-  "sha": "c7ebf0f616c095e6ad1950477a3b1400f493e9f4",
-  "published_at": "2027-01-01T16:28:18Z",
-  "slogan": "Clearer agy launches",
+  "tag": "v0.4.0",
+  "sha": "48d101ec7034f740b881deeb31d205ed5b2c23ce",
+  "published_at": "2027-01-01T19:29:44Z",
+  "slogan": "One place to resume",
   "links": {
-    "release": "https://github.com/lifeosm/harness/releases/tag/v0.3.1"
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.4.0"
   },
   "written_by": "octomation/install-action@v0.6.0",
   "project": {
@@ -34,7 +34,7 @@
       "type": "brew",
       "showcase": "octolab/homebrew-tap",
       "name": "harness",
-      "tag": "v0.3.1",
+      "tag": "v0.4.0",
       "package": "formula",
       "service": false
     },
@@ -42,9 +42,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "harness",
-      "tag": "v0.3.1",
-      "notes": "https://harness.octolab.org/changelog/v0.3.1/",
-      "slogan": "Clearer agy launches"
+      "tag": "v0.4.0",
+      "notes": "https://harness.octolab.org/changelog/v0.4.0/",
+      "slogan": "One place to resume"
     }
   ],
   "icon": "icon.svg",

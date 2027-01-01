@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 325270885,
+  "tag": "v0.6.6",
+  "sha": "c35451ff25e211bb1ed6460aa3bd981c74c8694f",
+  "published_at": "2027-01-01T16:04:15Z",
+  "listed_at": "2027-01-01T16:05:08Z",
+  "slogan": "Use today\u2019s remaining slots",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.6"
+  },
+  "notes": {
+    "url": "https://maintainer.octolab.org/changelog/v0.6.6/",
+    "slogan": "Use today\u2019s remaining slots"
+  },
+  "written_by": "octomation/install-action@v0.6.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "541dacb7f94410b36212a9229961e8509e9ce663a769fbb54ac1d2150bc672e6",
+  "installer": "catalog/maintainer/install.sh"
+}

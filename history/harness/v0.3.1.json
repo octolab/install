@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 1475521890,
+  "tag": "v0.3.1",
+  "sha": "c7ebf0f616c095e6ad1950477a3b1400f493e9f4",
+  "published_at": "2027-01-01T16:28:18Z",
+  "listed_at": "2027-01-01T16:28:53Z",
+  "slogan": "Clearer agy launches",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.3.1"
+  },
+  "notes": {
+    "url": "https://harness.octolab.org/changelog/v0.3.1/",
+    "slogan": "Clearer agy launches"
+  },
+  "written_by": "octomation/install-action@v0.6.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64"
+  ],
+  "layout": "78af0183bc83d02098ecd4e4217b5b8e77e9866e2e8b5b4133d3048dea84e498",
+  "installer": "catalog/harness/install.sh"
+}

@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1475521890,
   "repository": "lifeosm/harness",
-  "tag": "v0.3.0",
-  "sha": "26bb133b19d8e38691b016a17d43618a9f846c62",
-  "published_at": "2026-12-31T16:04:17Z",
-  "slogan": "Time to declaude",
+  "tag": "v0.3.1",
+  "sha": "c7ebf0f616c095e6ad1950477a3b1400f493e9f4",
+  "published_at": "2027-01-01T16:28:18Z",
+  "slogan": "Clearer agy launches",
   "links": {
-    "release": "https://github.com/lifeosm/harness/releases/tag/v0.3.0"
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.3.1"
   },
   "written_by": "octomation/install-action@v0.6.0",
   "project": {
@@ -34,7 +34,7 @@
       "type": "brew",
       "showcase": "octolab/homebrew-tap",
       "name": "harness",
-      "tag": "v0.3.0",
+      "tag": "v0.3.1",
       "package": "formula",
       "service": false
     },
@@ -42,9 +42,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "harness",
-      "tag": "v0.3.0",
-      "notes": "https://harness.octolab.org/changelog/v0.3.0/",
-      "slogan": "Time to declaude"
+      "tag": "v0.3.1",
+      "notes": "https://harness.octolab.org/changelog/v0.3.1/",
+      "slogan": "Clearer agy launches"
     }
   ],
   "icon": "icon.svg",

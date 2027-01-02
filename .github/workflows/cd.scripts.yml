@@ -151,7 +151,7 @@ jobs:
       # the showcase against contract 1: hugs.json, the layout, every record
       # and the files it names
       - name: Check the showcase
-        uses: octolab/hugs@7fcf3a50181f8694f504edc460650fa691c0ed45 # v0.3.0
+        uses: octolab/hugs@7fbbb86f00c5521fe08ff243d4ae1cc403cae3cb # v0.4.0
         with:
           command: check
           root: .
@@ -162,7 +162,7 @@ jobs:
       # each record and the lock of the family Hugs carries: no record is
       # fetched; Hugs downloads the cue it checks with, pinned by its SHA-256
       - name: Build the site
-        uses: octolab/hugs@7fcf3a50181f8694f504edc460650fa691c0ed45 # v0.3.0
+        uses: octolab/hugs@7fbbb86f00c5521fe08ff243d4ae1cc403cae3cb # v0.4.0
         with:
           command: build
           root: .
@@ -217,7 +217,7 @@ jobs:
       # rewritten main deploys with a warning), and any build once a
       # successful deployment was created after this run started
       - name: Guard the live site
-        uses: octolab/hugs@7fcf3a50181f8694f504edc460650fa691c0ed45 # v0.3.0
+        uses: octolab/hugs@7fbbb86f00c5521fe08ff243d4ae1cc403cae3cb # v0.4.0
         with:
           command: guard
           sha: ${{ needs.build.outputs.sha }}

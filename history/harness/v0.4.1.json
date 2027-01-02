@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 1475521890,
+  "tag": "v0.4.1",
+  "sha": "8a5786d824e3f181d1383a04ae20edbe9fe81cc4",
+  "published_at": "2027-01-02T11:28:07Z",
+  "listed_at": "2027-01-02T11:28:46Z",
+  "slogan": "Find hidden sessions",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.4.1"
+  },
+  "notes": {
+    "url": "https://harness.octolab.org/changelog/v0.4.1/",
+    "slogan": "Find hidden sessions"
+  },
+  "written_by": "octomation/install-action@v0.6.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64"
+  ],
+  "layout": "78af0183bc83d02098ecd4e4217b5b8e77e9866e2e8b5b4133d3048dea84e498",
+  "installer": "catalog/harness/install.sh"
+}

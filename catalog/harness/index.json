@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1475521890,
   "repository": "lifeosm/harness",
-  "tag": "v0.4.0",
-  "sha": "48d101ec7034f740b881deeb31d205ed5b2c23ce",
-  "published_at": "2027-01-01T19:29:44Z",
-  "slogan": "One place to resume",
+  "tag": "v0.4.1",
+  "sha": "8a5786d824e3f181d1383a04ae20edbe9fe81cc4",
+  "published_at": "2027-01-02T11:28:07Z",
+  "slogan": "Find hidden sessions",
   "links": {
-    "release": "https://github.com/lifeosm/harness/releases/tag/v0.4.0"
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.4.1"
   },
   "written_by": "octomation/install-action@v0.6.0",
   "project": {
@@ -34,7 +34,7 @@
       "type": "brew",
       "showcase": "octolab/homebrew-tap",
       "name": "harness",
-      "tag": "v0.4.0",
+      "tag": "v0.4.1",
       "package": "formula",
       "service": false
     },
@@ -42,9 +42,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "harness",
-      "tag": "v0.4.0",
-      "notes": "https://harness.octolab.org/changelog/v0.4.0/",
-      "slogan": "One place to resume"
+      "tag": "v0.4.1",
+      "notes": "https://harness.octolab.org/changelog/v0.4.1/",
+      "slogan": "Find hidden sessions"
     }
   ],
   "icon": "icon.svg",
